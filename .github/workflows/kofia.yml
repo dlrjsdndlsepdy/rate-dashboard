@@ -24,6 +24,8 @@ jobs:
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # 대기 중이던 실행도 항상 최신 kofia.csv에서 시작 (중복 재수집 방지)
 
       - name: Install
         shell: powershell
