@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캐리·롤다운 계산기 · Rates & Spreads Dashboard</title>
+<style>
+  :root { --bg:#0f1419; --card:#1a2028; --line:#2a323d; --fg:#e6e9ee; --muted:#8b95a3; --accent:#4dabf7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:24px; margin:8px 0 4px; } h2 { font-size:18px; margin:26px 0 10px; }
+  .sub, .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+  label { font-size:12px; color:var(--muted); display:block; margin-bottom:3px; }
+  select, input { width:100%; background:#0f1419; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:15px; }
+  .res { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+  .k { background:#141a21; border-radius:10px; padding:10px 12px; }
+  .k .l { font-size:12px; color:var(--muted); } .k .v { font-size:20px; font-weight:800; margin-top:2px; }
+  .pos { color:#69db7c; } .neg { color:#ff8787; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  td, th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; }
+  td:first-child, th:first-child { text-align:left; }
+  .tg { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:0 5px; margin-right:4px; color:#0b1015; background:#ffd43b; }
+</style><!--pwa-->
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOIS">
+<script>
+(function(){
+  var m = localStorage.getItem("nois-theme") || "auto";
+  var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute("data-theme-mode", m);
+})();
+</script>
+<style>
+html[data-theme=light] { color-scheme:light; --bg:#f4f6f9; --card:#ffffff; --line:#dbe0e6; --fg:#1a1f26; --muted:#5c6773;
+  --accent:#1c7ed6; --up:#e03131; --down:#1c7ed6; --warn:#e67700; --pos:#2b8a3e; --neg:#e03131; --box:#eef1f5; }
+html[data-theme=dark] { color-scheme:dark; }
+html[data-theme=light] .k, html[data-theme=light] .cm, html[data-theme=light] .cp, html[data-theme=light] .mc { background:var(--box) !important; }
+html[data-theme=light] select, html[data-theme=light] input { background:#fff !important; }
+html[data-theme=light] .pos, html[data-theme=light] td.g, html[data-theme=light] .chip.p { color:var(--pos) !important; }
+html[data-theme=light] .neg, html[data-theme=light] td.r, html[data-theme=light] .chip.n { color:var(--neg) !important; }
+html[data-theme=light] .chip.p { border-color:#8ce99a !important; } html[data-theme=light] .chip.n { border-color:#ffa8a8 !important; }
+html[data-theme=light] .up { color:var(--up) !important; } html[data-theme=light] .down { color:var(--down) !important; }
+html[data-theme=light] dl.basics dd, html[data-theme=light] td.why { color:#3d4652 !important; }
+html[data-theme=light] .ranges button.on, html[data-theme=light] .tag, html[data-theme=light] #pwaBtn { color:#fff !important; }
+html[data-theme=light] [style*="color:#ffd43b"] { color:#e67700 !important; }
+html[data-theme=light] [style*="color:#63e6be"] { color:#0ca678 !important; }
+html[data-theme=light] [style*="color:#da77f2"] { color:#ae3ec9 !important; }
+html[data-theme=light] button[style*="#1f2731"] { background:var(--box) !important; color:var(--fg) !important; border-color:var(--line) !important; }
+/* ── 공통 앱 화면: 상단 바 · 하단 탭 · 읽기 쉬운 기본 스타일 ── */
+body { font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+.wrap { padding-top:12px !important; }
+h1 { font-size:22px !important; letter-spacing:-0.3px; margin:10px 0 4px !important; }
+h2 { font-size:17px !important; letter-spacing:-0.2px; margin-top:28px !important; }
+.sub { font-size:12.5px !important; color:var(--muted); }
+.card, .panel, .item { border-radius:14px !important; }
+html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=light] .item { box-shadow:0 1px 3px rgba(16,24,40,.06); }
+.tabs { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs button { white-space:nowrap; padding:10px 12px !important; }
+.ranges { flex-wrap:wrap; }
+#appbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
+#appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
+#appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+#tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
+  border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+#tabbar a, #tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 0 7px;
+  color:var(--muted); font-size:11px; font-weight:600; background:none; border:none; cursor:pointer; text-decoration:none; font-family:inherit; margin:0; border-radius:0; box-shadow:none; line-height:1.3; }
+#tabbar .nois-ic { font-size:19px; line-height:1.2; }
+#tabbar .on { color:var(--accent); }
+#moresheet { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); z-index:49; display:none;
+  background:var(--card); border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(0,0,0,.18); padding:6px 0; }
+#moresheet.open { display:block; }
+#moresheet a { display:block; padding:12px 20px; color:var(--fg); font-size:15px; text-decoration:none; }
+#moresheet a.on { color:var(--accent); font-weight:700; }
+#pwaBtn { bottom:calc(72px + env(safe-area-inset-bottom)) !important; }
+</style>
+<!--v2-->
+<style>
+/* ── v2: 월스트리트 배경 ── */
+html { background:#05080d; }
+body { background:transparent !important; }
+body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(bg.jpg) center 30% / cover no-repeat, #0a1220 url(bg.svg) center bottom / cover no-repeat;
+  filter:saturate(.75) blur(1.5px); transform:scale(1.03); }
+body::after { content:""; position:fixed; inset:0; z-index:-1;
+  background:linear-gradient(180deg, rgba(5,8,13,.55) 0%, rgba(5,8,13,.68) 40%, rgba(5,8,13,.80) 100%); }
+html[data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
+:root, html[data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
+html[data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
+.card, .panel, .item, details.guide, #tabbar, #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
+#appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
+html[data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
+#appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
+html[data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+#appbar .brand::after { content:" v2"; font-family:inherit; font-size:11px; letter-spacing:0; opacity:.7; }
+.wrap > h1, .wrap > .sub, .wrap > h2, .lead, .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
+html[data-theme=light] .wrap > h1, html[data-theme=light] .wrap > .sub, html[data-theme=light] .wrap > h2, html[data-theme=light] .lead, html[data-theme=light] .desc { text-shadow:none; }
+h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
+.tabs button.on, #btabs button.on { border-bottom-color:#d4af37 !important; }
+.ranges button.on, .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
+#tabbar .on { color:#d4af37 !important; }
+html[data-theme=light] #tabbar .on { color:#9a7b1c !important; }
+#v2note { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(66px + env(safe-area-inset-bottom)); z-index:60;
+  background:rgba(212,175,55,.95); color:#111; font-size:12px; font-weight:700; border-radius:999px; padding:4px 12px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+#v2note a { color:#111; text-decoration:underline; margin-left:6px; }
+#v2credit { text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
+#v2credit a { color:inherit; }
+</style>
+</head>
+<body><div class="wrap">
+  <div><a href="index.html">← 대시보드</a> · <a href="daily.html">🧭 오늘의 해석</a> · <a href="weekly.html">🗓️ 주간 요약</a></div>
+  <h1>🧮 캐리·롤다운 계산기</h1>
+  <div class="sub">오늘 곡선(최신 공표값)으로 "이 채권을 사서 몇 달 들고 있으면 얼마 남나, 금리가 얼마나 올라야 본전인가"를 근사해요.</div>
+
+  <h2>입력</h2>
+  <div class="card"><div class="form">
+    <div><label>채권 곡선</label><select id="cv"></select></div>
+    <div><label>만기 (년)</label><input id="T" type="number" step="0.5" min="0.5" value="3"></div>
+    <div><label>보유 기간 (개월)</label><input id="h" type="number" step="1" min="1" value="3"></div>
+    <div><label>조달금리 (%) · 0이면 자기자본</label><input id="f" type="number" step="0.01" value="0"></div>
+  </div>
+  <div class="muted" style="margin-top:8px" id="fundhint"></div></div>
+
+  <h2>결과</h2>
+  <div class="card">
+    <div class="res" id="res"></div>
+    <div style="margin-top:12px" id="msg"></div>
+  </div>
+
+  <h2>금리 변화별 보유기간 수익 (근사)</h2>
+  <div class="card"><table id="sens"></table>
+    <div class="muted" style="margin-top:6px">보유기간 수익 ≈ 캐리 + 롤다운 − 보유 후 듀레이션 × 금리 변화. 가격 기준 %, 연율 아님.</div></div>
+
+  <h2>계산 방법</h2>
+  <div class="card" style="font-size:13.5px">
+    <p><span class="tg">근사</span><b>캐리</b> = (매입 금리 − 조달금리) × 보유개월/12</p>
+    <p><span class="tg">근사</span><b>롤다운</b> = 보유 후 수정듀레이션 × (매입 금리 − 보유 후 잔존만기의 곡선 금리). 곡선이 우상향이면 만기가 줄며 금리가 내려가 가격이 올라요.</p>
+    <p><span class="tg">근사</span><b>손익분기 금리 상승폭</b> = (캐리 + 롤다운) ÷ 보유 후 수정듀레이션</p>
+    <p><span class="tg">근사</span><b>수정듀레이션</b> = (1 − (1 + y/2)<sup>−2T</sup>) ÷ y (액면가 반기 이표채)</p>
+    <p class="muted">가정: 곡선이 그대로, 잔존만기 금리는 공표 만기 사이 직선 보간, 볼록성·거래비용·세금·신용등급 변화 무시. 곡선 범위 밖 만기는 끝값을 그대로 써요.</p>
+    <p class="muted">어디에 쓰나: 보험 운용(장기채 매입 매력), 은행·증권 채권 운용(캐리 트레이드), 캐피탈 ALM(조달 만기 선택)의 기본 사고방식이에요.</p>
+  </div>
+  <div class="muted" id="asof" style="margin-top:10px"></div>
+</div>
+<script>
+const P = {"curves": {"국고채": [[1, 3.707, "2026-12-07"], [2, 3.743, "2026-12-07"], [3, 3.704, "2026-12-07"], [5, 3.778, "2026-12-07"], [10, 3.878, "2026-12-07"], [20, 4.01, "2026-12-07"], [30, 3.984, "2026-12-07"]], "여전채 AA−": [[1, 4.158, "2026-12-07"], [3, 4.345, "2026-12-07"], [5, 4.476, "2026-12-07"]], "은행채 AAA": [[1, 3.986, "2026-12-07"], [3, 4.046, "2026-12-07"]]}, "fund": {"CD 91일": 3.41, "CP 91일": 3.96, "기준금리": 3.25}};
+const $ = id => document.getElementById(id);
+const cv = $("cv");
+for (const n of Object.keys(P.curves)) cv.insertAdjacentHTML("beforeend", `<option>${n}</option>`);
+$("fundhint").textContent = "참고: " + Object.entries(P.fund).map(([k,v]) => `${k} ${v.toFixed(2)}%`).join(" · ")
+  + " — 레포·단기차입으로 산다고 보면 조달금리에 넣어 보세요.";
+function rate(pts, t){
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++){
+    const [t0,y0] = pts[i-1], [t1,y1] = pts[i];
+    if (t <= t1) return y0 + (y1 - y0) * (t - t0) / (t1 - t0);
+  }
+  return pts.at(-1)[1];
+}
+function mdur(y, T){ y = y/100; if (T <= 0) return 0; if (y <= 0) return T; return (1 - Math.pow(1 + y/2, -2*T)) / y; }
+const pct = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2) + "%";
+const bp = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1) + "bp";
+function calc(){
+  const pts = P.curves[cv.value];
+  const T = +$("T").value, h = +$("h").value / 12, f = +$("f").value;
+  const y0 = rate(pts, T), Te = Math.max(T - h, 0.01), ye = rate(pts, Te), De = mdur(ye, Te);
+  const carry = (y0 - (f || 0)) * h;                 // %
+  const roll = De * (y0 - ye);                        // % (가격)
+  const tot = carry + roll;
+  const be = De > 0 ? tot / De * 100 : 0;            // bp
+  const k = (l, v, cls="") => `<div class="k"><div class="l">${l}</div><div class="v ${cls}">${v}</div></div>`;
+  $("res").innerHTML =
+    k(`매입 금리 (${T}년)`, y0.toFixed(3) + "%") +
+    k(`보유 후 잔존 ${Te.toFixed(2)}년 금리`, ye.toFixed(3) + "%") +
+    k("보유 후 수정듀레이션", De.toFixed(2) + "년") +
+    k("캐리", pct(carry), carry >= 0 ? "pos" : "neg") +
+    k("롤다운", pct(roll), roll >= 0 ? "pos" : "neg") +
+    k("합계 (곡선 불변)", pct(tot), tot >= 0 ? "pos" : "neg") +
+    k("손익분기 금리 상승폭", be >= 0 ? bp(be) : "이미 손실", be >= 0 ? "pos" : "neg");
+  $("msg").innerHTML = be >= 0
+    ? `<span class="tg">근사</span> ${$("h").value}개월 동안 ${cv.value} ${T}년물 금리가 <b>${be.toFixed(1)}bp</b> 넘게 오르지 않으면 이익이에요.`
+      + (roll > carry && roll > 0 ? " 이 구간은 캐리보다 <b>롤다운</b> 기여가 커요(곡선 기울기가 가파른 구간)." : "")
+    : `<span class="tg">근사</span> 조달금리가 매입 금리보다 높아(역캐리) 곡선이 그대로면 손실이에요.`;
+  let rows = "<tr><th>금리 변화</th><th>보유기간 수익</th><th>연율 환산</th></tr>";
+  for (const d of [-50,-25,-10,0,10,25,50]){
+    const r = tot - De * d / 100;
+    rows += `<tr><td>${d > 0 ? "+" : ""}${d}bp</td><td class="${r >= 0 ? "pos" : "neg"}">${pct(r)}</td><td>${pct(r / h)}</td></tr>`;
+  }
+  $("sens").innerHTML = rows;
+  $("asof").textContent = "곡선 기준일: " + pts.map(p => `${p[0]}년 ${p[1].toFixed(3)}% (${p[2]})`).join(" · ");
+}
+for (const id of ["cv","T","h","f"]) $(id).addEventListener("input", calc);
+calc();
+</script><script>
+if ("serviceWorker" in navigator) { Promise.resolve().catch(() => {}); }
+let _pwaEvt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); _pwaEvt = e;
+  if (document.getElementById("pwaBtn")) return;
+  const b = document.createElement("button"); b.id = "pwaBtn"; b.textContent = "📱 앱 설치";
+  b.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:99;background:#4dabf7;color:#0b1015;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer";
+  b.onclick = async () => { b.remove(); _pwaEvt.prompt(); _pwaEvt = null; };
+  document.body.appendChild(b);
+});
+</script>
+<script>
+(function(){
+  var de = document.documentElement;
+  /* 테마: 자동 → 라이트 → 다크 */
+  var NEXT = { auto:"light", light:"dark", dark:"auto" };
+  var LABEL = { auto:"🌗 자동", light:"☀️ 라이트", dark:"🌙 다크" };
+  function meta(){ var c = getComputedStyle(de).getPropertyValue("--bg").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
+
+  /* 페이지 목록 (하단 탭 4개 + 더보기) */
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
+  var cur = location.pathname.split("/").pop() || "index.html";
+  var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+
+  /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
+  var bar = document.createElement("div"); bar.id = "appbar";
+  bar.innerHTML = '<span class="brand">NOIS</span><span class="pg">' + (NAMES[cur] || "") + '</span>';
+  var b = document.createElement("button"); b.id = "themeBtn"; b.title = "화면 모드 바꾸기";
+  b.textContent = LABEL[de.getAttribute("data-theme-mode")] || LABEL.auto;
+  b.onclick = function(){
+    var m = NEXT[de.getAttribute("data-theme-mode")] || "light";
+    localStorage.setItem("nois-theme", m);
+    if (window.Chart) { location.reload(); return; }
+    var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+    de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
+  };
+  bar.appendChild(b);
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  /* 하단 탭 + 더보기 */
+  var tb = document.createElement("nav"); tb.id = "tabbar";
+  TABS.forEach(function(t){ tb.insertAdjacentHTML("beforeend",
+    '<a href="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : '') + '><span class="nois-ic">' + t[1] + '</span>' + t[2] + '</a>'); });
+  var inMore = MORE.some(function(m){ return m[0] === cur; });
+  var mb = document.createElement("button"); if (inMore) mb.className = "on";
+  mb.innerHTML = '<span class="nois-ic">☰</span>더보기'; tb.appendChild(mb);
+  var sh = document.createElement("div"); sh.id = "moresheet";
+  sh.innerHTML = MORE.map(function(m){ return '<a href="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join("");
+  mb.onclick = function(e){ e.stopPropagation(); sh.classList.toggle("open"); };
+  document.addEventListener("click", function(e){ if (!sh.contains(e.target)) sh.classList.remove("open"); });
+  document.body.appendChild(sh); document.body.appendChild(tb);
+
+  /* 페이지마다 흩어져 있던 이동 링크 줄은 하단 탭이 대신하므로 숨김 */
+  var w = document.querySelector(".wrap");
+  if (w) {
+    var f = w.firstElementChild;
+    if (f && f.tagName === "DIV" && f.children.length && Array.prototype.every.call(f.children, function(c){ return c.tagName === "A"; })) f.remove();
+    w.querySelectorAll(".back").forEach(function(x){ x.remove(); });
+    w.querySelectorAll(".sub").forEach(function(sub){
+      var links = sub.querySelectorAll('a[href*=".html"]'); if (!links.length) return;
+      links.forEach(function(a){ a.remove(); });
+      sub.innerHTML = sub.innerHTML.replace(/(\s*·\s*)+(<br>\s*)?(\s*·\s*)*$/, "").replace(/(\s*·\s*){2,}/g, " · ").replace(/<br>\s*$/, "");
+    });
+  }
+  meta();
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", function(){
+    if (de.getAttribute("data-theme-mode") === "auto") location.reload();
+  });
+})();
+</script>
+<div id="v2credit">배경 사진: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_(New_York,_USA),_Wall_Street_--_2012_--_6614.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div><div id="v2note">v2 미리보기<a href="../index.html">← 지금 디자인</a></div></body></html>

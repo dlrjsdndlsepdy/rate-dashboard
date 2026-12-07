@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주간 요약 · Rates & Spreads Dashboard</title>
+<style>
+  :root { --bg:#0f1419; --card:#1a2028; --line:#2a323d; --fg:#e6e9ee; --muted:#8b95a3; --accent:#4dabf7; --warn:#ffd43b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+         background:var(--bg); color:var(--fg); line-height:1.65; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:24px; margin:8px 0 4px; }
+  h2 { font-size:18px; margin:32px 0 10px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+  .regime { font-size:20px; font-weight:800; margin:2px 0 4px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; color:#0b1015; background:var(--accent);
+         border-radius:4px; padding:0 6px; margin-right:6px; }
+  ul { margin:6px 0 0; padding-left:20px; } li { margin:4px 0; font-size:14px; }
+  .sec b { display:inline-block; min-width:64px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 16px; margin-bottom:8px; }
+  summary { cursor:pointer; font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { border-top:1px solid var(--line); padding:7px 6px; vertical-align:top; }
+  td:first-child { color:var(--muted); white-space:nowrap; width:64px; }
+  td:nth-child(2) { font-weight:700; white-space:nowrap; }
+
+  .inst { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+  .ic { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .ih { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .ih b { font-size:16px; } .iq { color:var(--muted); font-size:12px; margin:2px 0 8px; }
+  .lt { font-size:15px; font-weight:800; white-space:nowrap; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+  .chip { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; color:var(--muted); }
+  .chip.p { color:#69db7c; border-color:#2f6b3a; } .chip.n { color:#ff8787; border-color:#7a2f2f; }
+  .ic ul { margin:0; padding-left:18px; } .ic li { font-size:13px; margin:5px 0; line-height:1.5; }
+  .tg { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:0 5px; margin-right:4px; color:#0b1015; }
+  .t-f { background:#69db7c; } .t-a { background:#ffd43b; } .t-i { background:#74c0fc; }
+  .cp { margin-top:8px; font-size:13px; background:#141a21; border-radius:8px; padding:6px 10px; }
+  .as { margin-top:8px; font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  .up { color:#ff6b6b; } .down { color:#4dabf7; }
+  td, th { white-space:nowrap; }
+</style><!--pwa-->
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOIS">
+<script>
+(function(){
+  var m = localStorage.getItem("nois-theme") || "auto";
+  var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute("data-theme-mode", m);
+})();
+</script>
+<style>
+html[data-theme=light] { color-scheme:light; --bg:#f4f6f9; --card:#ffffff; --line:#dbe0e6; --fg:#1a1f26; --muted:#5c6773;
+  --accent:#1c7ed6; --up:#e03131; --down:#1c7ed6; --warn:#e67700; --pos:#2b8a3e; --neg:#e03131; --box:#eef1f5; }
+html[data-theme=dark] { color-scheme:dark; }
+html[data-theme=light] .k, html[data-theme=light] .cm, html[data-theme=light] .cp, html[data-theme=light] .mc { background:var(--box) !important; }
+html[data-theme=light] select, html[data-theme=light] input { background:#fff !important; }
+html[data-theme=light] .pos, html[data-theme=light] td.g, html[data-theme=light] .chip.p { color:var(--pos) !important; }
+html[data-theme=light] .neg, html[data-theme=light] td.r, html[data-theme=light] .chip.n { color:var(--neg) !important; }
+html[data-theme=light] .chip.p { border-color:#8ce99a !important; } html[data-theme=light] .chip.n { border-color:#ffa8a8 !important; }
+html[data-theme=light] .up { color:var(--up) !important; } html[data-theme=light] .down { color:var(--down) !important; }
+html[data-theme=light] dl.basics dd, html[data-theme=light] td.why { color:#3d4652 !important; }
+html[data-theme=light] .ranges button.on, html[data-theme=light] .tag, html[data-theme=light] #pwaBtn { color:#fff !important; }
+html[data-theme=light] [style*="color:#ffd43b"] { color:#e67700 !important; }
+html[data-theme=light] [style*="color:#63e6be"] { color:#0ca678 !important; }
+html[data-theme=light] [style*="color:#da77f2"] { color:#ae3ec9 !important; }
+html[data-theme=light] button[style*="#1f2731"] { background:var(--box) !important; color:var(--fg) !important; border-color:var(--line) !important; }
+/* ── 공통 앱 화면: 상단 바 · 하단 탭 · 읽기 쉬운 기본 스타일 ── */
+body { font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+.wrap { padding-top:12px !important; }
+h1 { font-size:22px !important; letter-spacing:-0.3px; margin:10px 0 4px !important; }
+h2 { font-size:17px !important; letter-spacing:-0.2px; margin-top:28px !important; }
+.sub { font-size:12.5px !important; color:var(--muted); }
+.card, .panel, .item { border-radius:14px !important; }
+html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=light] .item { box-shadow:0 1px 3px rgba(16,24,40,.06); }
+.tabs { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs button { white-space:nowrap; padding:10px 12px !important; }
+.ranges { flex-wrap:wrap; }
+#appbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
+#appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
+#appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+#tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
+  border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+#tabbar a, #tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 0 7px;
+  color:var(--muted); font-size:11px; font-weight:600; background:none; border:none; cursor:pointer; text-decoration:none; font-family:inherit; margin:0; border-radius:0; box-shadow:none; line-height:1.3; }
+#tabbar .nois-ic { font-size:19px; line-height:1.2; }
+#tabbar .on { color:var(--accent); }
+#moresheet { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); z-index:49; display:none;
+  background:var(--card); border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(0,0,0,.18); padding:6px 0; }
+#moresheet.open { display:block; }
+#moresheet a { display:block; padding:12px 20px; color:var(--fg); font-size:15px; text-decoration:none; }
+#moresheet a.on { color:var(--accent); font-weight:700; }
+#pwaBtn { bottom:calc(72px + env(safe-area-inset-bottom)) !important; }
+</style>
+<!--v2-->
+<style>
+/* ── v2: 월스트리트 배경 ── */
+html { background:#05080d; }
+body { background:transparent !important; }
+body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(bg.jpg) center 30% / cover no-repeat, #0a1220 url(bg.svg) center bottom / cover no-repeat;
+  filter:saturate(.75) blur(1.5px); transform:scale(1.03); }
+body::after { content:""; position:fixed; inset:0; z-index:-1;
+  background:linear-gradient(180deg, rgba(5,8,13,.55) 0%, rgba(5,8,13,.68) 40%, rgba(5,8,13,.80) 100%); }
+html[data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
+:root, html[data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
+html[data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
+.card, .panel, .item, details.guide, #tabbar, #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
+#appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
+html[data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
+#appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
+html[data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+#appbar .brand::after { content:" v2"; font-family:inherit; font-size:11px; letter-spacing:0; opacity:.7; }
+.wrap > h1, .wrap > .sub, .wrap > h2, .lead, .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
+html[data-theme=light] .wrap > h1, html[data-theme=light] .wrap > .sub, html[data-theme=light] .wrap > h2, html[data-theme=light] .lead, html[data-theme=light] .desc { text-shadow:none; }
+h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
+.tabs button.on, #btabs button.on { border-bottom-color:#d4af37 !important; }
+.ranges button.on, .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
+#tabbar .on { color:#d4af37 !important; }
+html[data-theme=light] #tabbar .on { color:#9a7b1c !important; }
+#v2note { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(66px + env(safe-area-inset-bottom)); z-index:60;
+  background:rgba(212,175,55,.95); color:#111; font-size:12px; font-weight:700; border-radius:999px; padding:4px 12px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+#v2note a { color:#111; text-decoration:underline; margin-left:6px; }
+#v2credit { text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
+#v2credit a { color:inherit; }
+</style>
+</head>
+<body><div class="wrap">
+  <div><a href="index.html">← 대시보드</a> · <a href="daily.html">🧭 오늘의 해석</a> · <a href="calc.html">🧮 캐리 계산기</a></div>
+  <h1>🗓️ 주간 요약</h1>
+  <div class="sub">이번 주 2026-12-07 ~ 2026-12-07 · 페이지 생성 2026-12-07 20:13 KST · 금요일 전에는 '지금까지'의 주간 변화예요.</div>
+
+  <h2>📝 리포트 초안</h2>
+  <div class="card"><div id="draft" style="line-height:1.8">이번 주(12/07~12/07) 국고 3년은 -3.7bp, 10년은 -5.1bp 움직여 커브는 불 플래트닝 (R2) 흐름이었다. 통안 1년은 기준금리 대비 +46bp로 시장은 인상 쪽을 반영하고 있다. 크레딧 스프레드는 회사채 AA− 스프레드 +1.1bp, 여전채 스프레드 +0.0bp, A− 스프레드 +0.1bp로 큰 변화가 없었다. 단기자금시장 지표인 CP−CD는 55.0bp(+0.0bp)였다. 코스피는 주간 +0.00%였다.</div>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('draft').innerText).then(()=>this.textContent='복사됨 ✓')"
+      style="margin-top:10px;background:#1f2731;color:#e6e9ee;border:1px solid #2a323d;border-radius:8px;padding:6px 12px;cursor:pointer">초안 복사</button>
+    <div class="as">숫자와 규칙으로 만든 뼈대예요. 원인(금통위·미국 지표·수급 뉴스)과 본인 의견을 덧붙여 완성하세요.</div></div>
+
+  <h2>📊 주간 변화 (최근 4주)</h2>
+  <div class="card" style="overflow-x:auto"><table><tr><th>지표</th><th>이번 주 수준</th><th>12/07 주</th><th>12/04 주</th><th>11/27 주</th><th>11/20 주</th></tr><tr><td>국고 3년</td><td>3.704%</td><td class='down'>-3.7bp</td><td class='up'>+5.6bp</td><td class='up'>+4.3bp</td><td class='down'>-11.7bp</td></tr><tr><td>국고 10년</td><td>3.878%</td><td class='down'>-5.1bp</td><td class='up'>+9.7bp</td><td class='down'>-2.5bp</td><td class='down'>-14.4bp</td></tr><tr><td>국고 30년</td><td>3.984%</td><td class='down'>-3.9bp</td><td class='up'>+12.3bp</td><td class='down'>-10.0bp</td><td class='down'>-7.4bp</td></tr><tr><td>10Y−3Y</td><td>17.4bp</td><td class='down'>-1.4bp</td><td class='up'>+4.1bp</td><td class='down'>-6.8bp</td><td class='down'>-2.7bp</td></tr><tr><td>통안 1년 − 기준금리</td><td>45.9bp</td><td class='down'>-0.7bp</td><td class='up'>+8.2bp</td><td class='down'>-16.1bp</td><td class='down'>-1.3bp</td></tr><tr><td>회사채 AA− 스프레드</td><td>67.5bp</td><td class='up'>+1.1bp</td><td class='up'>+0.9bp</td><td class='down'>-3.2bp</td><td class='up'>+1.2bp</td></tr><tr><td>여전채 AA− 3년</td><td>4.345%</td><td class='down'>-3.6bp</td><td class='up'>+3.2bp</td><td class='up'>+2.9bp</td><td class='down'>-12.7bp</td></tr><tr><td>여전채 스프레드</td><td>64.4bp</td><td class=''>+0.0bp</td><td class='down'>-2.0bp</td><td class='down'>-1.9bp</td><td class='down'>-1.4bp</td></tr><tr><td>여전채 − 은행채</td><td>29.9bp</td><td class='down'>-0.2bp</td><td class='down'>-1.6bp</td><td class='down'>-1.2bp</td><td class='down'>-0.1bp</td></tr><tr><td>A− 스프레드</td><td>177.2bp</td><td class='up'>+0.1bp</td><td class='down'>-0.5bp</td><td class='down'>-0.7bp</td><td class='down'>-0.2bp</td></tr><tr><td>은행채 스프레드</td><td>34.5bp</td><td class='up'>+0.2bp</td><td class='down'>-0.4bp</td><td class='down'>-0.7bp</td><td class='down'>-1.3bp</td></tr><tr><td>CP − CD</td><td>55.0bp</td><td class=''>+0.0bp</td><td class='up'>+4.0bp</td><td class='up'>+2.0bp</td><td class='down'>-2.0bp</td></tr><tr><td>코스피</td><td>5,241.55</td><td class=''>+0.00%</td><td class='up'>+6.63%</td><td class='up'>+0.94%</td><td class='down'>-7.95%</td></tr><tr><td>코스닥</td><td>711.39</td><td class=''>+0.00%</td><td class='up'>+0.34%</td><td class='up'>+9.81%</td><td class='down'>-7.72%</td></tr></table>
+    <div class="as">금리는 bp, 주가는 % 변화. 각 주의 마지막 영업일과 전주 마지막 영업일 비교.</div></div>
+
+  <h2>🏢 이번 주 기관 신호등 · 신호</h2>
+  <div class="card"><table><tr><th>캐피탈</th><th>보험</th><th>은행</th></tr><tr><td>🟡 +1</td><td>🟡 -1</td><td>🔴 -2</td></tr></table>
+    <div style="margin-top:8px;font-size:13px">이번 주 걸린 규칙: R11 1회, R16 1회, R6 1회, R8 1회</div></div>
+
+  <h2>🗂️ 최근 12주</h2>
+  <div class="card" style="overflow-x:auto"><table>
+    <tr><th>주간</th><th>커브 국면</th><th>국고 3년</th><th>국고 10년</th><th>회사채 스프레드</th><th>코스피</th><th>신호등(캐·보·은)</th><th>신호 수</th></tr><tr><td>12/07~12/07</td><td>불 플래트닝 (R2)</td><td>-3.7bp</td><td>-5.1bp</td><td>+1.1bp</td><td>+0.00%</td><td>🟡🟡🔴</td><td>4</td></tr><tr><td>11/30~12/04</td><td>베어 스티프닝 (R4)</td><td>+5.6bp</td><td>+9.7bp</td><td>+0.9bp</td><td>+6.63%</td><td>🟡🟡🔴</td><td>17</td></tr><tr><td>11/23~11/27</td><td>트위스트 (R5)</td><td>+4.3bp</td><td>-2.5bp</td><td>-3.2bp</td><td>+0.94%</td><td>🟡🟡🔴</td><td>20</td></tr><tr><td>11/16~11/20</td><td>불 플래트닝 (R2)</td><td>-11.7bp</td><td>-14.4bp</td><td>+1.2bp</td><td>-7.95%</td><td>🟡🟡🔴</td><td>19</td></tr><tr><td>11/09~11/13</td><td>베어 스티프닝 (R4)</td><td>+14.6bp</td><td>+14.8bp</td><td>-2.5bp</td><td>+4.56%</td><td>🟡🟡🔴</td><td>21</td></tr><tr><td>11/02~11/06</td><td>불 플래트닝 (R2)</td><td>-10.2bp</td><td>-15.5bp</td><td>+0.8bp</td><td>-11.71%</td><td>🟡🟢🔴</td><td>19</td></tr><tr><td>10/26~10/30</td><td>불 플래트닝 (R2)</td><td>-8.8bp</td><td>-8.9bp</td><td>+0.3bp</td><td>+3.25%</td><td>🟡🟢🔴</td><td>17</td></tr><tr><td>10/19~10/23</td><td>불 플래트닝 (R2)</td><td>-5.1bp</td><td>-8.5bp</td><td>+0.2bp</td><td>-2.08%</td><td>🔴🟡🔴</td><td>21</td></tr><tr><td>10/12~10/16</td><td>불 플래트닝 (R2)</td><td>-12.9bp</td><td>-21.3bp</td><td>+1.9bp</td><td>-14.46%</td><td>🟡🟡🔴</td><td>27</td></tr><tr><td>10/06~10/08</td><td>베어 플래트닝 (R3)</td><td>+4.6bp</td><td>+3.0bp</td><td>-3.3bp</td><td>-5.39%</td><td>🟡🟢🟡</td><td>12</td></tr><tr><td>09/28~10/02</td><td>불 스티프닝 (R1)</td><td>-6.9bp</td><td>-2.7bp</td><td>+1.8bp</td><td>-1.09%</td><td>🟡🟢🔴</td><td>20</td></tr><tr><td>09/21~09/23</td><td>불 플래트닝 (R2)</td><td>-2.9bp</td><td>-7.4bp</td><td>+1.2bp</td><td>+2.71%</td><td>🟡🟢🟡</td><td>9</td></tr></table></div>
+  <p class="muted">개인 학습용 자동 요약이며 투자 권유가 아닙니다.</p>
+</div><script>
+if ("serviceWorker" in navigator) { Promise.resolve().catch(() => {}); }
+let _pwaEvt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); _pwaEvt = e;
+  if (document.getElementById("pwaBtn")) return;
+  const b = document.createElement("button"); b.id = "pwaBtn"; b.textContent = "📱 앱 설치";
+  b.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:99;background:#4dabf7;color:#0b1015;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer";
+  b.onclick = async () => { b.remove(); _pwaEvt.prompt(); _pwaEvt = null; };
+  document.body.appendChild(b);
+});
+</script>
+<script>
+(function(){
+  var de = document.documentElement;
+  /* 테마: 자동 → 라이트 → 다크 */
+  var NEXT = { auto:"light", light:"dark", dark:"auto" };
+  var LABEL = { auto:"🌗 자동", light:"☀️ 라이트", dark:"🌙 다크" };
+  function meta(){ var c = getComputedStyle(de).getPropertyValue("--bg").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
+
+  /* 페이지 목록 (하단 탭 4개 + 더보기) */
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
+  var cur = location.pathname.split("/").pop() || "index.html";
+  var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+
+  /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
+  var bar = document.createElement("div"); bar.id = "appbar";
+  bar.innerHTML = '<span class="brand">NOIS</span><span class="pg">' + (NAMES[cur] || "") + '</span>';
+  var b = document.createElement("button"); b.id = "themeBtn"; b.title = "화면 모드 바꾸기";
+  b.textContent = LABEL[de.getAttribute("data-theme-mode")] || LABEL.auto;
+  b.onclick = function(){
+    var m = NEXT[de.getAttribute("data-theme-mode")] || "light";
+    localStorage.setItem("nois-theme", m);
+    if (window.Chart) { location.reload(); return; }
+    var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+    de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
+  };
+  bar.appendChild(b);
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  /* 하단 탭 + 더보기 */
+  var tb = document.createElement("nav"); tb.id = "tabbar";
+  TABS.forEach(function(t){ tb.insertAdjacentHTML("beforeend",
+    '<a href="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : '') + '><span class="nois-ic">' + t[1] + '</span>' + t[2] + '</a>'); });
+  var inMore = MORE.some(function(m){ return m[0] === cur; });
+  var mb = document.createElement("button"); if (inMore) mb.className = "on";
+  mb.innerHTML = '<span class="nois-ic">☰</span>더보기'; tb.appendChild(mb);
+  var sh = document.createElement("div"); sh.id = "moresheet";
+  sh.innerHTML = MORE.map(function(m){ return '<a href="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join("");
+  mb.onclick = function(e){ e.stopPropagation(); sh.classList.toggle("open"); };
+  document.addEventListener("click", function(e){ if (!sh.contains(e.target)) sh.classList.remove("open"); });
+  document.body.appendChild(sh); document.body.appendChild(tb);
+
+  /* 페이지마다 흩어져 있던 이동 링크 줄은 하단 탭이 대신하므로 숨김 */
+  var w = document.querySelector(".wrap");
+  if (w) {
+    var f = w.firstElementChild;
+    if (f && f.tagName === "DIV" && f.children.length && Array.prototype.every.call(f.children, function(c){ return c.tagName === "A"; })) f.remove();
+    w.querySelectorAll(".back").forEach(function(x){ x.remove(); });
+    w.querySelectorAll(".sub").forEach(function(sub){
+      var links = sub.querySelectorAll('a[href*=".html"]'); if (!links.length) return;
+      links.forEach(function(a){ a.remove(); });
+      sub.innerHTML = sub.innerHTML.replace(/(\s*·\s*)+(<br>\s*)?(\s*·\s*)*$/, "").replace(/(\s*·\s*){2,}/g, " · ").replace(/<br>\s*$/, "");
+    });
+  }
+  meta();
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", function(){
+    if (de.getAttribute("data-theme-mode") === "auto") location.reload();
+  });
+})();
+</script>
+<div id="v2credit">배경 사진: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_(New_York,_USA),_Wall_Street_--_2012_--_6614.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div><div id="v2note">v2 미리보기<a href="../index.html">← 지금 디자인</a></div></body></html>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOND · Rates & Spreads Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#0f1419; --card:#1a2028; --line:#2a323d; --fg:#e6e9ee; --muted:#8b95a3; --accent:#4dabf7; --up:#ff6b6b; --down:#4dabf7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+  .wrap { max-width:900px; margin:0 auto; padding:24px 16px 64px; }
+  a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:24px; margin:8px 0 4px; } h2 { font-size:17px; margin:24px 0 6px; }
+  .sub, .muted { color:var(--muted); font-size:13px; }
+  .lead { color:var(--muted); font-size:13.5px; margin:0 0 10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .tabs { display:flex; gap:2px; border-bottom:1px solid var(--line); margin:14px 0 4px; overflow-x:auto; scrollbar-width:none; } .tabs::-webkit-scrollbar { display:none; }
+  .tabs button { background:none; border:none; color:var(--muted); font-size:15px; padding:10px 11px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-1px; font-family:inherit; }
+  .tabs button.on { color:var(--fg); border-bottom-color:var(--accent); font-weight:700; }
+  section { display:none; } section.on { display:block; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .k .l { font-size:12.5px; color:var(--muted); } .k .v { font-size:22px; font-weight:800; line-height:1.3; } .k .v small { font-size:12px; margin-left:2px; }
+  .k .m { font-size:11.5px; color:var(--muted); line-height:1.45; }
+  .t { width:100%; border-collapse:collapse; font-size:13px; } .t td, .t th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:right; white-space:nowrap; }
+  .t th { color:var(--muted); font-weight:600; font-size:12px; } .t td.l, .t th.l { text-align:left; white-space:normal; }
+  .yy { font-size:11px; color:var(--muted); font-weight:400; }
+  .up { color:var(--up); } .down { color:var(--down); } .pos { color:#69db7c; } .neg { color:#ff8787; }
+  .scroll { overflow-x:auto; }
+  .mx { width:100%; border-collapse:separate; border-spacing:4px; }
+  .mx th { font-size:13px; text-align:left; font-weight:700; white-space:nowrap; padding-right:4px; }
+  .mx thead th { text-align:center; color:var(--muted); font-weight:600; }
+  .mx td { border-radius:8px; padding:7px 4px; text-align:center; vertical-align:middle; }
+  .mx .s { font-size:18px; font-weight:800; line-height:1.2; } .mx .s small { font-size:11px; font-weight:600; margin-left:1px; }
+  .mx .p, .mx .d { font-size:11px; line-height:1.35; opacity:.85; }
+  .c5 { background:rgba(32,201,151,.38); } .c4 { background:rgba(32,201,151,.18); } .c3 { background:rgba(139,149,163,.10); }
+  .c2 { background:rgba(255,146,43,.18); } .c1 { background:rgba(255,146,43,.38); } .na { color:var(--muted); background:rgba(139,149,163,.06); }
+  .legend { display:flex; gap:8px; flex-wrap:wrap; font-size:11.5px; margin-top:8px; color:var(--muted); }
+  .soon li { margin:6px 0; } .soon .tg { display:inline-block; font-size:11px; font-weight:700; border-radius:4px; padding:0 6px; margin-right:6px; background:rgba(255,212,59,.25); }
+  .legend i { display:inline-block; width:14px; height:10px; border-radius:3px; margin-right:3px; vertical-align:-1px; }
+  .pick { margin-top:10px; font-size:13.5px; line-height:1.7; }
+  .fly { margin-bottom:12px; } .fh { display:flex; justify-content:space-between; align-items:baseline; }
+  .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0; }
+  .kv .l { font-size:11.5px; color:var(--muted); } .kv .v { font-size:17px; font-weight:800; }
+  .msg { font-size:13.5px; margin-bottom:8px; }
+  .pos-row { display:grid; grid-template-columns:1.1fr 1.5fr .8fr 28px; gap:6px; margin-bottom:6px; align-items:center; }
+  .pos-row input, .pos-row select { width:100%; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:7px 6px; font-size:14px; font-family:inherit; }
+  .pos-row button, .addbtn { background:none; border:1px solid var(--line); color:var(--muted); border-radius:8px; cursor:pointer; font-family:inherit; }
+  .pos-row button { height:34px; } .addbtn { padding:6px 12px; font-size:13px; margin-top:4px; }
+  .hdr { font-size:11.5px; color:var(--muted); }
+  .tot { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .box { background:rgba(139,149,163,.08); border-radius:10px; padding:8px 10px; } .box .l { font-size:11.5px; color:var(--muted); } .box .v { font-size:18px; font-weight:800; }
+  details { margin-top:10px; font-size:13px; color:var(--muted); } summary { cursor:pointer; color:var(--fg); }
+  .today { margin:10px 0 0; font-size:13.5px; line-height:1.65; background:rgba(77,171,247,.10); border-left:3px solid var(--accent); border-radius:6px; padding:8px 10px; }
+  details.guide { margin:8px 0 4px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  details.guide summary { font-weight:700; font-size:13.5px; } details.guide .gc p { margin:8px 0; color:var(--fg); font-size:13.5px; line-height:1.7; }
+  .gl h3 { font-size:15px; margin:18px 0 6px; } .gl h3:first-child { margin-top:0; } .gl ol { padding-left:20px; font-size:14px; } .gl li { margin:4px 0; }
+  .gl dt { font-weight:700; font-size:14px; margin-top:10px; } .gl dd { margin:2px 0 0; font-size:13.5px; color:var(--muted); line-height:1.65; }
+</style><!--pwa-->
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOIS">
+<script>
+(function(){
+  var m = localStorage.getItem("nois-theme") || "auto";
+  var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute("data-theme-mode", m);
+})();
+</script>
+<style>
+html[data-theme=light] { color-scheme:light; --bg:#f4f6f9; --card:#ffffff; --line:#dbe0e6; --fg:#1a1f26; --muted:#5c6773;
+  --accent:#1c7ed6; --up:#e03131; --down:#1c7ed6; --warn:#e67700; --pos:#2b8a3e; --neg:#e03131; --box:#eef1f5; }
+html[data-theme=dark] { color-scheme:dark; }
+html[data-theme=light] .k, html[data-theme=light] .cm, html[data-theme=light] .cp, html[data-theme=light] .mc { background:var(--box) !important; }
+html[data-theme=light] select, html[data-theme=light] input { background:#fff !important; }
+html[data-theme=light] .pos, html[data-theme=light] td.g, html[data-theme=light] .chip.p { color:var(--pos) !important; }
+html[data-theme=light] .neg, html[data-theme=light] td.r, html[data-theme=light] .chip.n { color:var(--neg) !important; }
+html[data-theme=light] .chip.p { border-color:#8ce99a !important; } html[data-theme=light] .chip.n { border-color:#ffa8a8 !important; }
+html[data-theme=light] .up { color:var(--up) !important; } html[data-theme=light] .down { color:var(--down) !important; }
+html[data-theme=light] dl.basics dd, html[data-theme=light] td.why { color:#3d4652 !important; }
+html[data-theme=light] .ranges button.on, html[data-theme=light] .tag, html[data-theme=light] #pwaBtn { color:#fff !important; }
+html[data-theme=light] [style*="color:#ffd43b"] { color:#e67700 !important; }
+html[data-theme=light] [style*="color:#63e6be"] { color:#0ca678 !important; }
+html[data-theme=light] [style*="color:#da77f2"] { color:#ae3ec9 !important; }
+html[data-theme=light] button[style*="#1f2731"] { background:var(--box) !important; color:var(--fg) !important; border-color:var(--line) !important; }
+/* ── 공통 앱 화면: 상단 바 · 하단 탭 · 읽기 쉬운 기본 스타일 ── */
+body { font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+.wrap { padding-top:12px !important; }
+h1 { font-size:22px !important; letter-spacing:-0.3px; margin:10px 0 4px !important; }
+h2 { font-size:17px !important; letter-spacing:-0.2px; margin-top:28px !important; }
+.sub { font-size:12.5px !important; color:var(--muted); }
+.card, .panel, .item { border-radius:14px !important; }
+html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=light] .item { box-shadow:0 1px 3px rgba(16,24,40,.06); }
+.tabs { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs button { white-space:nowrap; padding:10px 12px !important; }
+.ranges { flex-wrap:wrap; }
+#appbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
+#appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
+#appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+#tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
+  border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+#tabbar a, #tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 0 7px;
+  color:var(--muted); font-size:11px; font-weight:600; background:none; border:none; cursor:pointer; text-decoration:none; font-family:inherit; margin:0; border-radius:0; box-shadow:none; line-height:1.3; }
+#tabbar .nois-ic { font-size:19px; line-height:1.2; }
+#tabbar .on { color:var(--accent); }
+#moresheet { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); z-index:49; display:none;
+  background:var(--card); border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(0,0,0,.18); padding:6px 0; }
+#moresheet.open { display:block; }
+#moresheet a { display:block; padding:12px 20px; color:var(--fg); font-size:15px; text-decoration:none; }
+#moresheet a.on { color:var(--accent); font-weight:700; }
+#pwaBtn { bottom:calc(72px + env(safe-area-inset-bottom)) !important; }
+</style>
+<!--v2-->
+<style>
+/* ── v2: 월스트리트 배경 ── */
+html { background:#05080d; }
+body { background:transparent !important; }
+body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(bg.jpg) center 30% / cover no-repeat, #0a1220 url(bg.svg) center bottom / cover no-repeat;
+  filter:saturate(.75) blur(1.5px); transform:scale(1.03); }
+body::after { content:""; position:fixed; inset:0; z-index:-1;
+  background:linear-gradient(180deg, rgba(5,8,13,.55) 0%, rgba(5,8,13,.68) 40%, rgba(5,8,13,.80) 100%); }
+html[data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
+:root, html[data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
+html[data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
+.card, .panel, .item, details.guide, #tabbar, #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
+#appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
+html[data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
+#appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
+html[data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+#appbar .brand::after { content:" v2"; font-family:inherit; font-size:11px; letter-spacing:0; opacity:.7; }
+.wrap > h1, .wrap > .sub, .wrap > h2, .lead, .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
+html[data-theme=light] .wrap > h1, html[data-theme=light] .wrap > .sub, html[data-theme=light] .wrap > h2, html[data-theme=light] .lead, html[data-theme=light] .desc { text-shadow:none; }
+h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
+.tabs button.on, #btabs button.on { border-bottom-color:#d4af37 !important; }
+.ranges button.on, .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
+#tabbar .on { color:#d4af37 !important; }
+html[data-theme=light] #tabbar .on { color:#9a7b1c !important; }
+#v2note { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(66px + env(safe-area-inset-bottom)); z-index:60;
+  background:rgba(212,175,55,.95); color:#111; font-size:12px; font-weight:700; border-radius:999px; padding:4px 12px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+#v2note a { color:#111; text-decoration:underline; margin-left:6px; }
+#v2credit { text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
+#v2credit a { color:inherit; }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>🏦 BOND</h1>
+  <div class="sub">채권 운용역·심사역이 보는 지표 · 기준일 2026-12-07 · 페이지 생성 2026-12-07 20:13 KST</div>
+  <div class="tabs" id="btabs">
+    <button data-t="curve">커브·금리</button><button data-t="credit">크레딧</button><button data-t="rv">상대가치</button><button data-t="flow">수급</button><button data-t="risk">리스크</button><button data-t="review">심사</button><button data-t="guide">📘 가이드</button>
+  </div>
+
+  <!-- ① 커브·금리 -->
+  <section id="curve">
+    <h2>국고 커브 비교</h2>
+    <p class="lead">오늘 커브를 1주·1개월·1년 전과 겹쳐 봐요. 어느 구간이 움직였는지가 핵심이에요(단기만 = 정책 기대, 장기만 = 성장·물가·수급).</p>
+    <div class="card"><div style="position:relative;height:230px"><canvas id="cvChart"></canvas></div></div>
+    <div class="today">💬 <b>오늘 코멘트</b> · 최근 1주는 <b>베어 플래트닝(단기가 더 오름)</b>, 1개월로 보면 <b>베어 플래트닝(단기가 더 오름)</b>이에요. 기준금리 인상 기대가 커질 때 전형적인 모습이에요. 1개월 동안 가장 크게 움직인 구간은 <b>1년(+15.6bp)</b>이에요. 오늘 커브 모양은 <b>우상향(정상)</b>이고, 금리가 가장 높은 곳은 20년, 가장 낮은 곳은 3년이에요.</div><details class="guide"><summary>📖 커브 그래프 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>가로축은 만기(1~30년), 세로축은 금리예요. 굵은 파란 선이 오늘, 주황·보라·회색 점선이 1주·1개월·1년 전 커브예요. 선과 선 사이 간격이 그 기간 동안 금리가 움직인 크기예요.</p><p><b>읽는 법</b><br>① 선 전체가 위/아래로 평행 이동 → 금리 수준 자체의 변화. ② <b>왼쪽(단기)만</b> 움직임 → 기준금리 기대 변화. ③ <b>오른쪽(장기)만</b> 움직임 → 성장·물가 전망이나 장기채 수급 변화. ④ 기울기가 가팔라지면 스티프닝, 평평해지면 플래트닝이에요. 금리가 오르며 가팔라지면 「베어 스티프닝」처럼 방향(불/베어)과 모양을 합쳐 불러요.</p></div></details>
+    <h2>만기별 금리와 변화</h2>
+    <div class="card scroll"><table class="t"><thead><tr><th class="l">만기</th><th>금리</th><th>1일</th><th>1주</th><th>1개월</th></tr></thead><tbody><tr><td class="l">1년</td><td><b>3.707%</b></td><td class="down">-0.7bp</td><td class="up">+2.2bp</td><td class="up">+15.6bp</td></tr><tr><td class="l">2년</td><td><b>3.743%</b></td><td class="down">-2.1bp</td><td class="up">+3.7bp</td><td class="up">+14.2bp</td></tr><tr><td class="l">3년</td><td><b>3.704%</b></td><td class="down">-3.7bp</td><td class="up">+3.0bp</td><td class="up">+9.1bp</td></tr><tr><td class="l">5년</td><td><b>3.778%</b></td><td class="down">-3.8bp</td><td class="up">+5.2bp</td><td class="up">+6.1bp</td></tr><tr><td class="l">10년</td><td><b>3.878%</b></td><td class="down">-5.1bp</td><td class="up">+3.7bp</td><td class="up">+2.5bp</td></tr><tr><td class="l">20년</td><td><b>4.010%</b></td><td class="down">-4.7bp</td><td class="up">+7.1bp</td><td class="up">+4.1bp</td></tr><tr><td class="l">30년</td><td><b>3.984%</b></td><td class="down">-3.9bp</td><td class="up">+9.7bp</td><td class="up">+1.3bp</td></tr></tbody></table></div>
+    <h2>기울기 · 금리 기대</h2>
+    <div class="grid"><div class="card k"><div class="l">국고 2·10년</div><div class="v">+13.5<small>bp</small></div><div class="m">1주 +0.0bp · 1년 중 1 · z -2.7</div><div class="m">+ 클수록 가파름 · 경기·물가 기대</div></div><div class="card k"><div class="l">국고 3·10년</div><div class="v">+17.4<small>bp</small></div><div class="m">1주 +0.7bp · 1년 중 2 · z -2.5</div><div class="m">대시보드 기본 장단기 스프레드</div></div><div class="card k"><div class="l">국고 10·30년</div><div class="v">+10.6<small>bp</small></div><div class="m">1주 +6.0bp · 1년 중 67 · z +0.5</div><div class="m">− 면 초장기 역전 · 보험·연기금 수요</div></div><div class="card k"><div class="l">통안 1년 − 기준금리</div><div class="v">+45.9<small>bp</small></div><div class="m">1주 +6.8bp · 1년 중 61 · z +0.5</div><div class="m">+ 면 인상 기대, − 면 인하 기대</div></div><div class="card k"><div class="l">국고 2년 − 기준금리</div><div class="v">+49.3<small>bp</small></div><div class="m">1주 +3.7bp · 1년 중 29 · z -0.8</div><div class="m">1~2년 정책금리 경로 기대</div></div><div class="card k"><div class="l">CP − CD (91일)</div><div class="v">+55.0<small>bp</small></div><div class="m">1주 +3.0bp · 1년 중 99 · z +1.9</div><div class="m">단기 자금시장 긴장도</div></div></div>
+    <details class="guide"><summary>📖 기울기·금리 기대 카드 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>기울기는 두 만기의 금리 차(bp)예요. 「통안 1년 − 기준금리」, 「국고 2년 − 기준금리」는 시장이 예상하는 기준금리 경로를, 「CP − CD」는 단기 자금시장의 긴장도를 보여줘요.</p><p><b>읽는 법</b><br>카드의 숫자는 오늘 값, 「1년 중」은 최근 1년 범위에서의 위치, z는 평소에서 벗어난 정도예요. 예) 통안 1년 − 기준금리가 +40bp 이상이면 1년 안에 인상 1~2회를 가격에 넣은 상태, 0 근처면 동결, 마이너스면 인하 기대. CP − CD가 1년 중 90 이상이면 단기 조달이 빡빡하다는 경고예요.</p></div></details>
+  </section>
+
+  <!-- ② 크레딧 -->
+  <section id="credit">
+    <h2>등급 × 만기 스프레드 매트릭스</h2>
+    <p class="lead">같은 만기 국고 민평 대비 가산금리(bp)와 최근 1년 중 위치예요. <b>초록 = 넓음 = 싸다</b>, <b>주황 = 좁음 = 비싸다</b>.</p>
+    <div class="card">
+      <table class="mx"><thead><tr><th></th><th>1년</th><th>3년</th><th>5년</th></tr></thead><tbody><tr><th>은행채 AAA</th><td class="c3"><div class="s">30<small>bp</small></div><div class="p">1년 중 54</div><div class="d">+0.2bp/5일</div></td><td class="c4"><div class="s">34<small>bp</small></div><div class="p">1년 중 71</div><div class="d">-0.1bp/5일</div></td><td class="c5"><div class="s">33<small>bp</small></div><div class="p">1년 중 100</div><div class="d">+0.2bp/5일</div></td></tr><tr><th>여전채 AA−</th><td class="c1"><div class="s">47<small>bp</small></div><div class="p">1년 중 19</div><div class="d">-1.5bp/5일</div></td><td class="c2"><div class="s">64<small>bp</small></div><div class="p">1년 중 23</div><div class="d">-1.3bp/5일</div></td><td class="c5"><div class="s">71<small>bp</small></div><div class="p">1년 중 88</div><div class="d">-0.8bp/5일</div></td></tr><tr><th>여전채 A+</th><td class="c2"><div class="s">84<small>bp</small></div><div class="p">1년 중 22</div><div class="d">-1.4bp/5일</div></td><td class="c2"><div class="s">142<small>bp</small></div><div class="p">1년 중 23</div><div class="d">-1.2bp/5일</div></td><td class="c5"><div class="s">183<small>bp</small></div><div class="p">1년 중 89</div><div class="d">-0.8bp/5일</div></td></tr><tr><th>회사채 AA−</th><td class="c4"><div class="s">58<small>bp</small></div><div class="p">1년 중 63</div><div class="d">-0.7bp/5일</div></td><td class="c3"><div class="s">66<small>bp</small></div><div class="p">1년 중 52</div><div class="d">-0.6bp/5일</div></td><td class="c5"><div class="s">68<small>bp</small></div><div class="p">1년 중 100</div><div class="d">+0.4bp/5일</div></td></tr><tr><th>회사채 A−</th><td class="c4"><div class="s">117<small>bp</small></div><div class="p">1년 중 72</div><div class="d">-1.1bp/5일</div></td><td class="c3"><div class="s">177<small>bp</small></div><div class="p">1년 중 56</div><div class="d">-0.5bp/5일</div></td><td class="c5"><div class="s">238<small>bp</small></div><div class="p">1년 중 100</div><div class="d">+0.5bp/5일</div></td></tr><tr><th>회사채 BBB+</th><td class="c4"><div class="s">222<small>bp</small></div><div class="p">1년 중 65</div><div class="d">-1.2bp/5일</div></td><td class="c3"><div class="s">404<small>bp</small></div><div class="p">1년 중 53</div><div class="d">-0.5bp/5일</div></td><td class="c5"><div class="s">426<small>bp</small></div><div class="p">1년 중 100</div><div class="d">+0.5bp/5일</div></td></tr></tbody></table>
+      <div class="legend"><span><i class="c5"></i>80+ 매우 쌈</span><span><i class="c4"></i>60~80</span><span><i class="c3"></i>보통</span><span><i class="c2"></i>20~40</span><span><i class="c1"></i>20 미만 매우 비쌈</span></div>
+      
+      <div class="pick">🟢 상대적으로 <b>싼</b> 칸: <b>은행채 AAA 5년</b>(33bp, 1년 중 100), <b>회사채 AA− 5년</b>(68bp, 1년 중 100), <b>회사채 A− 5년</b>(238bp, 1년 중 100)<br>🟠 상대적으로 <b>비싼</b> 칸: <b>여전채 AA− 1년</b>(47bp, 1년 중 19), <b>여전채 A+ 1년</b>(84bp, 1년 중 22), <b>여전채 AA− 3년</b>(64bp, 1년 중 23)</div>
+      <details class="guide"><summary>📖 크레딧 매트릭스 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>각 칸은 「그 업권·등급·만기의 민평 금리 − 같은 만기 국고 민평 금리」(bp)예요. 숫자가 클수록 투자자가 위험 보상을 많이 요구한다는 뜻이에요. 색은 그 칸이 최근 1년 중 어디에 있는지를 보여줘요.</p><p><b>읽는 법</b><br>① <b>가로(같은 등급, 만기만 다름)</b>로 보면 기간 프리미엄 — 5년이 1년보다 훨씬 넓으면 장기 신용위험·수급 부담. ② <b>세로(같은 만기, 등급 다름)</b>로 보면 신용 차별화 — 아래로 갈수록 급하게 넓어지면 하위 등급 회피. ③ <b>색</b>으로 「평소 대비」를 봐요 — 숫자 자체가 커도 평소 수준이면 회색, 평소보다 넓으면 초록. ④ 5일 변화가 계속 + 면 지금 벌어지는 중이라 서두를 필요 없어요.</p></div></details>
+      <details><summary>심사역은 이렇게 봐요</summary>
+        한 칸만 튀면 그 업권·등급 고유 이슈(예: 여전채만 넓음 → 2금융권 조달 우려), 한 줄(등급) 전체가 넓으면 그 등급 신용 우려,
+        한 열(만기) 전체가 넓으면 기간 프리미엄·수급 문제일 가능성이 커요. 스프레드가 넓어지는 속도(5일 변화)도 같이 보세요.
+      </details>
+    </div>
+    <h2>업권별 3년 스프레드</h2>
+    <div class="card scroll"><table class="t"><thead><tr><th class="l">업권</th><th>스프레드</th><th>1일</th><th>1주</th><th>1개월</th><th>1년 중</th><th>z</th></tr></thead><tbody><tr><td class="l">은행채 AAA</td><td><b>34bp</b></td><td class="up">+0.2bp</td><td class="down">-0.1bp</td><td class="down">-4.1bp</td><td>71</td><td>+0.6</td></tr><tr><td class="l">여전채 AA−</td><td><b>64bp</b></td><td class="">-0.0bp</td><td class="down">-1.3bp</td><td class="down">-8.5bp</td><td>23</td><td>-0.3</td></tr><tr><td class="l">여전채 A+</td><td><b>142bp</b></td><td class="">+0.0bp</td><td class="down">-1.2bp</td><td class="down">-8.4bp</td><td>23</td><td>-0.3</td></tr><tr><td class="l">회사채 AA−</td><td><b>66bp</b></td><td class="up">+0.2bp</td><td class="down">-0.6bp</td><td class="down">-2.0bp</td><td>52</td><td>+0.5</td></tr><tr><td class="l">회사채 A−</td><td><b>177bp</b></td><td class="up">+0.1bp</td><td class="down">-0.5bp</td><td class="down">-2.1bp</td><td>56</td><td>+0.6</td></tr><tr><td class="l">회사채 BBB+</td><td><b>404bp</b></td><td class="up">+0.1bp</td><td class="down">-0.5bp</td><td class="down">-2.0bp</td><td>53</td><td>+0.6</td></tr></tbody></table></div>
+    <div class="today">💬 <b>오늘 코멘트</b> · 1개월 동안 가장 많이 벌어진 업권은 <b>회사채 AA−(-2.3bp)</b>, 가장 많이 좁혀진 업권은 <b>여전채 AA−(-9.0bp)</b>이에요. 모든 업권이 같이 움직이면 시장 전체(금리·수급) 요인, 한 업권만 튀면 그 업권 고유 이슈일 가능성이 커요.</div><details class="guide"><summary>📖 업권별 스프레드 표 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>업권별 3년 민평 스프레드와 1일·1주·1개월 변화예요. 1년 중 위치와 z로 평소와 비교해요.</p><p><b>읽는 법</b><br>여러 업권이 <b>같이</b> 넓어지면 시장 전체 요인(금리 급등, 자금 이탈), <b>한 업권만</b> 넓어지면 그 업권 이슈(예: 여전채만 → 2금융권 조달·PF 우려). 상위 등급(은행채·AA−)보다 하위 등급(A−·BBB+)이 먼저 움직이는지도 보세요 — 신용 경계가 퍼지는 순서예요.</p></div></details>
+  </section>
+
+  <!-- ③ 상대가치 -->
+  <section id="rv">
+    <h2>평소와 가장 다른 스프레드 Top 5</h2>
+    <p class="lead">등급 간·만기 간·업권 간 격차 중 1년 평균에서 가장 멀리 간 것들이에요. |z| ≥ 2면 이례적 — 되돌림(평균 회귀) 후보이거나 구조 변화의 신호예요.</p>
+    <div class="card scroll"><table class="t"><thead><tr><th class="l">격차</th><th>오늘</th><th>z</th><th>1년 중</th></tr></thead><tbody><tr><td class="l">여전채 AA− − 회사채 AA− (3년)<div class="yy">평소보다 좁음 · 1년 평균 +5.3bp</div></td><td><b>-1.2bp</b></td><td><b>-2.80</b></td><td>0</td></tr><tr><td class="l">국고 3·10년<div class="yy">평소보다 좁음 · 1년 평균 +38.4bp</div></td><td><b>+17.4bp</b></td><td><b>-2.48</b></td><td>2</td></tr><tr><td class="l">여전채 AA− 5년 − 1년<div class="yy">평소보다 좁음 · 1년 평균 +72.9bp</div></td><td><b>+31.8bp</b></td><td><b>-1.99</b></td><td>6</td></tr><tr><td class="l">CP − CD<div class="yy">평소보다 넓음 · 1년 평균 +32.1bp</div></td><td><b>+55.0bp</b></td><td><b>+1.89</b></td><td>99</td></tr><tr><td class="l">회사채 AA− 5년 − 3년<div class="yy">평소보다 좁음 · 1년 평균 +19.8bp</div></td><td><b>+9.3bp</b></td><td><b>-1.43</b></td><td>5</td></tr></tbody></table></div>
+    <div class="today">💬 <b>오늘 코멘트</b> · 지금 가장 이례적인 건 <b>여전채 AA− − 회사채 AA− (3년)</b>이에요. -1.2bp로 1년 평균(+5.3bp)보다 평소보다 좁아요 (z -2.80).</div><details class="guide"><summary>📖 z-점수 Top 5 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>등급 간·만기 간·업권 간 격차 중에서 1년 평균으로부터 가장 멀리 간 것을 순서대로 보여줘요. z = (오늘 − 1년 평균) ÷ 1년 표준편차.</p><p><b>읽는 법</b><br>|z| 1 미만은 일상 범위, 1~2는 눈여겨볼 만함, 2 이상은 이례적이에요. 이례적인 격차는 평균으로 돌아갈 「기회」일 수도, 시장 구조가 바뀐 「신호」일 수도 있어요. 왜 벌어졌는지(뉴스, 발행 물량, 정책)를 같이 확인하는 게 핵심이에요.</p></div></details>
+    <h2>커브 버터플라이</h2>
+    <p class="lead">2×가운데 − 짧은 쪽 − 긴 쪽 (bp). + 면 가운데가 싸고, − 면 비싸요.</p>
+    <div class="card fly"><div class="fh"><b>2·5·10년 버터플라이</b><span class="muted">2026-12-07</span></div><div class="kv"><div><div class="l">오늘</div><div class="v">-6.5bp</div></div><div><div class="l">1년 평균</div><div class="v">+16.1bp</div></div><div><div class="l">z-점수</div><div class="v">-1.89</div></div><div><div class="l">1년 중</div><div class="v">3</div></div></div><div class="msg">배(가운데)가 <b>비싸다</b> · 5일 +3.0bp</div><div style="position:relative;height:160px"><canvas data-fly="2·5·10년"></canvas></div></div><div class="card fly"><div class="fh"><b>1·3·5년 버터플라이</b><span class="muted">2026-12-07</span></div><div class="kv"><div><div class="l">오늘</div><div class="v">-7.7bp</div></div><div><div class="l">1년 평균</div><div class="v">+19.6bp</div></div><div><div class="l">z-점수</div><div class="v">-2.24</div></div><div><div class="l">1년 중</div><div class="v">1</div></div></div><div class="msg">배(가운데)가 <b>비싸다</b> · 5일 -1.4bp</div><div style="position:relative;height:160px"><canvas data-fly="1·3·5년"></canvas></div></div>
+    <div class="today">💬 <b>오늘 코멘트</b> · 2·5·10년는 z -1.9로 가운데가 이례적으로 <b>비싸요</b>. 1·3·5년는 z -2.2로 가운데가 이례적으로 <b>비싸요</b>.</div><details class="guide"><summary>📖 버터플라이 그래프 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>2 × 가운데 만기 − 짧은 만기 − 긴 만기 (bp). 파란 선이 매일 값, 점선이 1년 평균이에요.</p><p><b>읽는 법</b><br>선이 점선보다 <b>위</b>면 가운데 만기가 양 끝보다 상대적으로 싸고(금리가 높음), <b>아래</b>면 비싸요. 운용역은 이걸 보고 「가운데를 사고 양 끝을 판다(또는 반대)」 같은 커브 내 상대가치 매매를 해요. 기준금리 기대가 바뀌는 시기엔 2~3년 구간이 먼저 움직여 버터플라이가 크게 흔들려요.</p></div></details>
+    <h2>캐리·롤다운 랭킹 (3개월 보유)</h2>
+    <p class="lead">곡선 불변·자기자본 가정. 손익분기 = 금리가 이만큼 오르기 전까진 이익. <b>신용위험은 빠져 있어서</b> 같은 등급끼리 비교하는 게 공정해요.</p>
+    <div class="card scroll"><table class="t"><thead><tr><th class="l">구간</th><th>캐리</th><th>롤다운</th><th>합계</th><th>손익<br>분기</th></tr></thead><tbody><tr><td class="l"><b>1. 회사채 BBB+ 3년</b><div class="yy">7.741% · 듀레이션 2.4</div></td><td>+1.94%</td><td class="pos">+0.56%</td><td><b>+2.50%</b></td><td><b>102bp</b></td></tr><tr><td class="l"><b>2. 회사채 A− 3년</b><div class="yy">5.473% · 듀레이션 2.5</div></td><td>+1.37%</td><td class="pos">+0.20%</td><td><b>+1.56%</b></td><td><b>62bp</b></td></tr><tr><td class="l"><b>3. 여전채 A+ 3년</b><div class="yy">5.126% · 듀레이션 2.5</div></td><td>+1.28%</td><td class="pos">+0.19%</td><td><b>+1.47%</b></td><td><b>58bp</b></td></tr><tr><td class="l"><b>4. 국고채 2년</b><div class="yy">3.743% · 듀레이션 1.7</div></td><td>+0.94%</td><td class="pos">+0.01%</td><td><b>+0.95%</b></td><td><b>57bp</b></td></tr><tr><td class="l"><b>5. 회사채 BBB+ 5년</b><div class="yy">8.028% · 듀레이션 3.9</div></td><td>+2.01%</td><td class="pos">+0.14%</td><td><b>+2.15%</b></td><td><b>55bp</b></td></tr><tr><td class="l"><b>6. 회사채 A− 5년</b><div class="yy">6.148% · 듀레이션 4.1</div></td><td>+1.54%</td><td class="pos">+0.34%</td><td><b>+1.88%</b></td><td><b>46bp</b></td></tr><tr><td class="l"><b>7. 여전채 AA− 3년</b><div class="yy">4.345% · 듀레이션 2.6</div></td><td>+1.09%</td><td class="pos">+0.06%</td><td><b>+1.15%</b></td><td><b>45bp</b></td></tr><tr><td class="l"><b>8. 회사채 AA− 3년</b><div class="yy">4.357% · 듀레이션 2.6</div></td><td>+1.09%</td><td class="pos">+0.03%</td><td><b>+1.12%</b></td><td><b>44bp</b></td></tr><tr><td class="l"><b>9. 은행채 AAA 3년</b><div class="yy">4.046% · 듀레이션 2.6</div></td><td>+1.01%</td><td class="pos">+0.02%</td><td><b>+1.03%</b></td><td><b>40bp</b></td></tr><tr><td class="l"><b>10. 여전채 A+ 5년</b><div class="yy">5.598% · 듀레이션 4.1</div></td><td>+1.40%</td><td class="pos">+0.24%</td><td><b>+1.64%</b></td><td><b>40bp</b></td></tr></tbody></table>
+      <div class="muted" style="margin-top:8px">조달금리·보유기간을 바꿔 보려면 <a href="calc.html">🧮 캐리 계산기</a>.</div></div>
+    <div class="today">💬 <b>오늘 코멘트</b> · 롤다운이 가장 큰 구간은 <b>회사채 BBB+ 3년</b>(+0.56%)예요.</div><details class="guide"><summary>📖 캐리·롤다운 랭킹 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>3개월 들고 있을 때 「이자(캐리) + 커브를 따라 내려오는 효과(롤다운)」가 얼마인지, 그리고 금리가 몇 bp 오르면 그 이익이 다 사라지는지(손익분기)를 계산해요.</p><p><b>읽는 법</b><br>손익분기가 클수록 금리 상승에 덜 취약해요. 만기가 짧으면 듀레이션이 작아 손익분기가 커지기 쉬워요. 롤다운이 큰 구간은 커브가 가파른 구간이에요. 단, 신용위험(부도·등급 하락)은 빠져 있으니 낮은 등급이 위에 오는 건 위험 보상이라고 생각하세요.</p></div></details>
+  </section>
+
+  <!-- ④ 수급 (준비 중) -->
+  <section id="flow">
+    <h2>수급 — 돈은 어디로 흐르나</h2>
+    <p class="lead">기관·외국인의 매수 여력과 공급 물량이에요. 새 데이터를 PC 실행기로 받아야 해서 다음 단계에서 하나씩 채워요.</p>
+    <div class="card soon"><ul>
+      <li><span class="tg">준비 중</span><b>채권형펀드·MMF 자금 유출입</b> (KOFIA) — 기관 매수 여력의 선행 지표</li>
+      <li><span class="tg">준비 중</span><b>국고채 입찰 결과</b> — 낙찰금리·응찰률, 월간 발행 계획</li>
+      <li><span class="tg">준비 중</span><b>국채선물 3·10년 외국인 순매수</b> — 외국인 방향성</li>
+      <li><span class="tg">검토 중</span><b>외국인 채권 보유·순매수</b>, <b>회사채 수요예측 경쟁률·미매각</b></li>
+    </ul></div>
+  </section>
+
+  <!-- ⑤ 리스크 -->
+  <section id="risk">
+    <h2>내 포지션 DV01</h2>
+    <p class="lead">보유 채권을 넣으면 금리가 1bp 움직일 때 손익(DV01)과 시나리오별 손익을 계산해요. 액면 근처 이표채(반기 이자) 가정, 오늘 곡선으로 재평가.</p>
+    <div class="card">
+      <div class="pos-row hdr"><div>금액 (억원)</div><div>종류</div><div>만기 (년)</div><div></div></div>
+      <div id="pos"></div>
+      <button class="addbtn" id="add">+ 채권 추가</button>
+      <div class="tot" id="tot"></div>
+    </div>
+    <details class="guide"><summary>📖 DV01·듀레이션 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>듀레이션은 금리 1%p 변화에 대한 가격 변화율(%), DV01은 금리 1bp 변화에 대한 손익 금액이에요. 예) 100억, 듀레이션 3 → DV01 ≈ 300만원.</p><p><b>읽는 법</b><br>DV01이 크다 = 금리에 크게 베팅하고 있다는 뜻이에요. 운용역은 「이 포트폴리오 DV01이 얼마냐」로 리스크 한도를 관리해요. 같은 금액이라도 30년물은 3년물보다 DV01이 약 6배 커요. 금액·종류·만기를 바꿔 가며 감을 익혀 보세요.</p></div></details>
+    <h2>시나리오 손익</h2>
+    <div class="card scroll"><table class="t" id="scen"></table>
+      <div class="muted" style="margin-top:6px">스티프닝 = 2년 이하 −10bp, 10년 이상 +20bp (사이는 직선) · 플래트닝 = 반대 · 크레딧 확대 = 국고 외 채권만 +50bp</div></div>
+    <details class="guide"><summary>📖 시나리오 손익 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>미리 정한 금리 변화(평행 이동, 기울기 변화, 크레딧 확대)를 줬을 때 포지션 손익이에요. 가격을 다시 매겨서 계산해서 볼록성 효과까지 들어가 있어요.</p><p><b>읽는 법</b><br>「평행 +100bp」 손실이 감당 가능한지가 기본 점검이에요. 스티프닝에서 손실이 크면 장기물 비중이 큰 것, 크레딧 확대에서 손실이 크면 회사채·여전채 비중이 큰 거예요. 내 포지션의 약점이 어느 시나리오인지 찾는 게 목적이에요.</p></div></details>
+    <h2>과거 스트레스 재현</h2>
+    <p class="lead">그때 실제로 움직인 국고 만기별 변화와 크레딧 스프레드(회사채 AA− − 국고 3년) 변화를 지금 포지션에 그대로 적용해요.</p>
+    <div class="card scroll"><table class="t" id="stress"></table></div>
+    <details class="guide"><summary>📖 과거 스트레스 재현 — 개념·읽는 법</summary><div class="gc"><p><b>기본 개념</b><br>실제 위기 기간 동안 국고 만기별 금리와 크레딧 스프레드가 움직인 만큼을 지금 포지션에 그대로 적용해요.</p><p><b>읽는 법</b><br>레고랜드(2022.10)는 금리보다 <b>크레딧·단기시장</b> 충격, 코로나(2020.3)는 <b>장기 금리·크레딧 동반</b> 충격, 2022 긴축은 <b>전 구간 금리 급등</b>이었어요. 어떤 사건에서 크게 잃는지가 내 포지션이 어떤 위험에 노출됐는지 알려줘요.</p></div></details>
+  </section>
+
+  <!-- ⑥ 심사 (준비 중) -->
+  <section id="review">
+    <h2>심사 — 발행사와 업권의 신용</h2>
+    <p class="lead">지금 볼 수 있는 심사 관점 지표는 <a href="#credit" onclick="show('credit')">크레딧 탭</a>의 매트릭스·업권별 스프레드예요. 아래 항목은 다음 단계에서 채워요.</p>
+    <div class="card soon"><ul>
+      <li><span class="tg">준비 중</span><b>업권 건전성</b> — 캐피탈·카드 연체율, 부동산 PF 노출 (금감원 분기 통계)</li>
+      <li><span class="tg">준비 중</span><b>발행사 카드</b> — 관심 발행사의 등급·민평 스프레드·부채비율·이자보상배율·단기차입 비중 (DART 공시 API)</li>
+      <li><span class="tg">검토 중</span><b>신용등급·아웃룩 변경 목록</b>과 상향/하향 비율</li>
+      <li><span class="tg">검토 중</span><b>회사채 만기 도래 규모</b> — 차환 부담</li>
+    </ul></div>
+  </section>
+
+  <section id="guide">
+    <h2>📘 BOND 가이드</h2>
+    <p class="lead">BOND 메뉴의 숫자를 읽는 데 필요한 기본 개념이에요. 각 탭의 「📖 개념·읽는 법」을 펼치면 그 화면에 맞춘 설명이 있어요.</p>
+    <div class="card gl">
+      <h3>매일 보는 순서 (운용역 루틴)</h3>
+      <ol>
+        <li><b>커브·금리</b> — 오늘 금리가 어느 만기에서, 어느 방향으로 움직였나? (정책 기대 vs 성장·수급)</li>
+        <li><b>크레딧</b> — 국고 대비 가산금리가 넓어졌나 좁아졌나? 특정 업권만인가, 전체인가?</li>
+        <li><b>상대가치</b> — 평소와 가장 다른 격차는? 커브의 어느 구간이 싸고 비싼가?</li>
+        <li><b>리스크</b> — 내 포지션은 1bp에 얼마나 흔들리나? 최악의 시나리오에선?</li>
+      </ol>
+      <h3>금리·커브</h3>
+      <dl>
+        <dt>수익률 곡선(커브)</dt><dd>만기(1년~30년)별 금리를 이은 선. 보통 만기가 길수록 금리가 높은 <b>우상향</b>이고, 단기가 더 높으면 <b>역전</b>(경기 둔화 신호로 많이 해석).</dd>
+        <dt>bp (베이시스 포인트)</dt><dd>0.01%p. 3.50% → 3.62%면 12bp 상승.</dd>
+        <dt>스티프닝 / 플래트닝</dt><dd>장단기 금리 차가 벌어지면 스티프닝, 좁혀지면 플래트닝.</dd>
+        <dt>불(Bull) / 베어(Bear)</dt><dd>금리가 내리면(채권값 오름) 불, 오르면(채권값 내림) 베어. 둘을 합쳐 「불 스티프닝」처럼 불러요.</dd>
+        <dt>금리 기대 (통안·국고 2년 − 기준금리)</dt><dd>1~2년물은 앞으로의 기준금리 평균을 반영해요. 기준금리보다 높으면 시장이 인상을, 낮으면 인하를 가격에 넣고 있다는 뜻.</dd>
+      </dl>
+      <h3>크레딧</h3>
+      <dl>
+        <dt>민평 (시가평가 기준수익률)</dt><dd>채권평가사들이 매일 매기는 등급·만기별 대표 금리의 평균. 거래가 드문 회사채의 「시세」 역할을 해요. 출처: 금융투자협회.</dd>
+        <dt>크레딧 스프레드</dt><dd>회사채(또는 금융채) 금리 − 같은 만기 국고 금리. 신용위험·유동성에 대한 보상(가산금리)이에요. 넓어지면 신용 경계, 좁아지면 크레딧 선호.</dd>
+        <dt>등급 스프레드</dt><dd>낮은 등급 − 높은 등급 금리 차(예: A− − AA−). 벌어지면 투자자가 하위 등급을 피한다는 뜻(신용 차별화).</dd>
+        <dt>여전채</dt><dd>카드·캐피탈사(여신전문금융회사)가 발행하는 채권. 예금이 없어 채권 조달 의존도가 높아서, 조달 시장 경색에 가장 먼저 반응해요.</dd>
+        <dt>CP − CD</dt><dd>기업어음(CP) 91일 − 양도성예금증서(CD) 91일. 단기 자금시장의 긴장도. 레고랜드 사태 때 100bp 넘게 벌어졌어요.</dd>
+      </dl>
+      <h3>상대가치</h3>
+      <dl>
+        <dt>1년 중 위치</dt><dd>최근 약 260영업일 중 오늘보다 낮았던 날의 비율. 0이면 1년 최저, 100이면 1년 최고. 스프레드라면 높을수록 「싸다」.</dd>
+        <dt>z-점수</dt><dd>(오늘 − 1년 평균) ÷ 1년 표준편차. ±1은 흔한 범위, ±2를 넘으면 이례적. 평균으로 돌아오리라 보는 게 「평균 회귀」 전략이지만, 구조 변화면 안 돌아올 수도 있어요.</dd>
+        <dt>버터플라이</dt><dd>2 × 가운데 만기 − 짧은 만기 − 긴 만기. 가운데(배, belly)가 양 끝(날개, wing)보다 싼지 비싼지를 하나의 숫자로 봐요.</dd>
+        <dt>캐리</dt><dd>채권을 들고만 있어도 받는 이자 수익(− 조달 비용).</dd>
+        <dt>롤다운</dt><dd>시간이 지나 잔존만기가 짧아지면, 우상향 커브에선 더 낮은 금리로 평가돼 가격이 오르는 효과. 커브가 가파른 구간일수록 커요.</dd>
+        <dt>손익분기 (breakeven)</dt><dd>(캐리 + 롤다운) ÷ 듀레이션. 보유 기간 동안 금리가 이만큼 오르기 전까지는 이익. 금리 상승에 대한 「쿠션」이에요.</dd>
+      </dl>
+      <h3>리스크</h3>
+      <dl>
+        <dt>듀레이션</dt><dd>금리가 1%p 움직일 때 채권 가격이 몇 % 움직이는지. 만기가 길수록, 쿠폰이 낮을수록 커요. 듀레이션 3이면 금리 +1%p에 가격 약 −3%.</dd>
+        <dt>DV01</dt><dd>금리가 1bp 움직일 때 손익 금액. 100억 × 듀레이션 3 × 0.0001 ≈ 300만원. 포지션 크기를 비교하는 공통 단위예요.</dd>
+        <dt>볼록성(컨벡시티)</dt><dd>금리가 크게 움직일 때 듀레이션만으로 계산한 것보다 손실은 작고 이익은 큰 효과. 시나리오 계산은 가격을 다시 매겨서 이 효과까지 반영해요.</dd>
+        <dt>시나리오 · 스트레스</dt><dd>시나리오는 가정(평행 +50bp 등), 스트레스는 실제 과거 사건의 움직임을 지금 포지션에 그대로 적용한 것. 「최악의 날 내가 얼마나 잃나」를 미리 보는 도구예요.</dd>
+      </dl>
+    </div>
+  </section>
+</div>
+<script>
+const D = {"snaps": [{"label": "오늘 (26.12.07)", "y": [3.707, 3.743, 3.704, 3.778, 3.878, 4.01, 3.984]}, {"label": "1주 전 (26.11.30)", "y": [3.685, 3.706, 3.674, 3.726, 3.841, 3.939, 3.887]}, {"label": "1개월 전 (26.11.06)", "y": [3.551, 3.601, 3.613, 3.717, 3.853, 3.969, 3.971]}, {"label": "1년 전 (25.11.26)", "y": [2.457, 2.734, 2.895, 3.084, 3.251, 3.238, 3.164]}], "tenors": [1, 2, 3, 5, 10, 20, 30], "fly": {"2·5·10년": {"d": ["2025-11-17", "2025-11-18", "2025-11-19", "2025-11-20", "2025-11-21", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-27", "2025-11-28", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-19", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-04", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07"], "v": [10.7, 11.4, 12.3, 16.7, 19.0, 21.1, 21.1, 18.3, 20.1, 17.3, 18.8, 20.6, 24.5, 23.2, 21.2, 23.0, 26.9, 40.0, 43.5, 38.2, 35.2, 34.4, 29.4, 27.7, 30.2, 30.8, 30.3, 30.1, 31.1, 32.0, 29.9, 29.9, 30.0, 27.1, 26.1, 20.5, 18.2, 17.6, 20.3, 23.1, 23.4, 25.9, 27.3, 30.3, 35.1, 35.8, 35.8, 34.0, 34.3, 33.9, 33.0, 32.7, 33.2, 34.8, 34.9, 35.8, 33.9, 32.6, 34.7, 36.1, 36.7, 34.0, 34.2, 35.9, 36.3, 34.2, 33.3, 33.1, 32.9, 29.2, 28.1, 32.1, 32.7, 33.6, 41.7, 22.6, 19.7, 19.1, 21.8, 26.7, 27.8, 27.5, 27.0, 20.6, 29.6, 24.3, 23.8, 28.4, 26.2, 23.1, 19.4, 11.9, 15.6, 13.5, 12.5, 15.2, 12.3, 10.7, 10.8, 14.5, 17.4, 17.8, 19.2, 20.6, 22.9, 22.1, 18.7, 17.4, 16.2, 15.1, 16.0, 16.4, 16.2, 14.3, 14.2, 13.4, 13.1, 11.9, 13.7, 15.5, 17.9, 21.0, 14.4, 13.7, 14.1, 19.4, 21.1, 20.2, 23.2, 22.2, 16.3, 12.9, 12.0, 15.3, 20.0, 19.0, 17.7, 13.6, 12.5, 7.9, 11.1, 12.7, 15.2, 17.2, 20.9, 22.3, 20.7, 18.3, 18.0, 12.7, 10.8, 10.8, 13.1, 9.2, 8.6, 10.1, 11.3, 9.4, 12.6, 14.5, 13.8, 16.0, 17.0, 20.8, 24.3, 22.0, 22.2, 19.0, 18.0, 17.8, 14.1, 12.7, 13.2, 11.9, 14.5, 14.5, 13.7, 13.2, 14.7, 14.8, 15.0, 12.9, 11.8, 14.2, 16.2, 15.6, 13.7, 13.7, 10.4, 6.5, 7.3, 7.8, 8.8, 9.7, 12.0, 15.5, 15.8, 13.5, 13.5, 13.2, 13.8, 8.2, 7.4, 9.0, 8.5, 5.1, 2.4, 0.4, 8.0, 7.1, 7.4, 7.3, 4.5, 2.1, -0.3, -1.2, -1.7, -0.6, 1.3, 2.9, 2.0, -0.0, -0.4, -2.4, -1.3, 0.7, -1.2, 3.0, 3.9, 5.1, 5.0, 2.7, 2.6, 1.7, 3.1, 3.8, 1.9, -0.4, -2.0, -3.0, -5.7, -5.8, -6.0, -6.8, -6.2, -4.3, -3.2, -4.0, -5.6, -5.2, -6.0, -9.5, -8.3, -8.0, -9.5, -10.9, -7.2, -6.2, -6.1, -6.5]}, "1·3·5년": {"d": ["2025-11-17", "2025-11-18", "2025-11-19", "2025-11-20", "2025-11-21", "2025-11-24", "2025-11-25", "2025-11-26", "2025-11-27", "2025-11-28", "2025-12-01", "2025-12-02", "2025-12-03", "2025-12-04", "2025-12-05", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-22", "2025-12-23", "2025-12-24", "2025-12-26", "2025-12-29", "2025-12-30", "2025-12-31", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-19", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-04", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22", "2026-05-26", "2026-05-27", "2026-05-28", "2026-05-29", "2026-06-01", "2026-06-02", "2026-06-04", "2026-06-05", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07"], "v": [20.3, 19.0, 18.8, 22.6, 21.8, 24.3, 24.6, 24.9, 30.7, 28.9, 31.3, 29.8, 29.5, 29.7, 28.1, 30.8, 33.1, 31.0, 26.3, 25.4, 18.4, 19.9, 20.8, 19.3, 21.3, 19.5, 13.1, 11.3, 11.7, 10.2, 10.8, 11.0, 8.0, 6.5, 10.7, 11.2, 12.4, 17.1, 22.5, 23.8, 22.7, 29.8, 28.4, 29.1, 30.9, 24.8, 22.3, 23.9, 19.6, 16.4, 10.5, 13.3, 14.6, 15.0, 16.0, 16.3, 18.7, 22.9, 26.8, 26.4, 25.6, 21.4, 22.5, 26.5, 24.5, 25.0, 25.0, 21.6, 16.7, 16.0, 21.3, 23.7, 20.9, 24.0, 35.7, 24.2, 23.5, 24.0, 29.2, 22.6, 25.1, 20.1, 22.8, 30.5, 40.7, 32.7, 34.5, 31.6, 32.4, 27.8, 31.1, 21.3, 27.5, 28.2, 28.0, 28.4, 23.1, 26.1, 27.7, 26.8, 23.7, 22.1, 22.4, 22.7, 20.5, 20.2, 23.5, 28.9, 32.2, 32.2, 34.2, 34.8, 39.0, 40.9, 38.8, 35.8, 38.2, 39.7, 41.2, 34.9, 34.1, 37.8, 37.7, 37.7, 38.4, 35.6, 34.8, 28.3, 31.5, 36.3, 36.4, 38.7, 38.4, 40.8, 40.5, 42.7, 36.1, 44.2, 47.1, 40.6, 33.3, 26.6, 25.5, 26.8, 26.3, 26.6, 22.1, 22.4, 22.1, 20.4, 19.7, 18.3, 21.4, 17.8, 18.1, 22.4, 22.3, 21.0, 19.9, 18.9, 22.8, 27.1, 25.2, 23.3, 25.6, 24.1, 27.4, 28.9, 31.3, 23.8, 22.0, 19.8, 20.4, 13.6, 11.2, 11.9, 7.8, 15.9, 16.1, 17.8, 17.9, 16.0, 15.0, 14.3, 15.9, 13.2, 15.2, 18.1, 19.7, 21.2, 18.6, 13.7, 13.2, 18.2, 19.2, 21.8, 19.8, 19.8, 20.5, 19.6, 19.8, 16.7, 20.1, 19.8, 22.8, 20.5, 19.8, 17.5, 16.1, 13.9, 12.5, 16.7, 15.2, 8.6, 7.6, 1.1, 1.2, 4.6, 6.7, 2.0, -1.7, 1.4, 2.7, 2.6, 4.2, -0.2, -0.9, 1.2, -1.0, -1.2, -0.5, 2.6, 0.4, -2.3, -0.1, 1.8, 1.3, 0.2, -4.2, -2.1, -2.2, 3.5, 3.6, 4.6, 2.3, -0.8, -0.2, -1.6, -6.4, -9.3, -6.3, -11.5, -10.4, -4.1, -6.3, -4.5, -4.1, -2.8, -4.8, -7.7]}}, "risk": {"curves": {"국고채": [[1, 3.707], [2, 3.743], [3, 3.704], [5, 3.778], [10, 3.878], [20, 4.01], [30, 3.984]], "은행채 AAA": [[1, 3.986], [3, 4.046], [5, 4.098]], "여전채 AA−": [[1, 4.158], [3, 4.345], [5, 4.476]], "여전채 A+": [[1, 4.527], [3, 5.126], [5, 5.598]], "회사채 AA−": [[1, 4.263], [3, 4.357], [5, 4.45]], "회사채 A−": [[1, 4.852], [3, 5.473], [5, 6.148]], "회사채 BBB+": [[1, 5.904], [3, 7.741], [5, 8.028]]}, "stress": [{"name": "레고랜드 사태", "desc": "2022.9.28 강원도 ABCP 지급보증 철회 → 단기·크레딧 시장 경색", "from": "2022-09-27", "to": "2022-10-25", "ktb": [[1, 22.6], [2, -7.8], [3, -8.3], [5, 3.5], [10, 13.8], [20, 20.4], [30, 21.2]], "credit": 30.3}, {"name": "코로나 급변", "desc": "2020.3 글로벌 유동성 위기 → 장기 금리·크레딧 동반 급등", "from": "2020-03-06", "to": "2020-03-23", "ktb": [[1, -1.0], [3, 7.5], [5, 28.0], [10, 34.8], [20, 36.8], [30, 31.3]], "credit": 24.3}, {"name": "2022 긴축 가속", "desc": "인플레이션 쇼크 → 전 구간 급등", "from": "2022-05-31", "to": "2022-06-30", "ktb": [[1, 81.8], [2, 72.4], [3, 52.3], [5, 39.7], [10, 31.0], [20, 34.7], [30, 34.4]], "credit": 3.1}]}};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// 탭
+const tabs = [...document.querySelectorAll("#btabs button")];
+function show(t){ tabs.forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
+  history.replaceState(null, "", "#" + t); }
+tabs.forEach(b => b.onclick = () => show(b.dataset.t));
+show((location.hash || "#curve").slice(1).replace(/[^a-z]/g, "") || "curve");
+document.querySelectorAll('a[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); show(a.dataset.go); scrollTo(0, 0); });
+if (!document.querySelector("section.on")) show("curve");
+
+// 차트
+if (window.Chart) {
+  Chart.defaults.color = css("--muted"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.size = 11;
+  const COL = ["#4dabf7", "#ffa94d", "#da77f2", css("--muted")];
+  new Chart(document.getElementById("cvChart"), { type:"line",
+    data:{ labels:D.tenors.map(t => t + "년"), datasets:D.snaps.map((s, i) => ({ label:s.label, data:s.y, borderColor:COL[i], backgroundColor:COL[i],
+      borderWidth:i ? 1.4 : 2.4, borderDash:i === 3 ? [4,4] : [], pointRadius:i ? 2 : 3, spanGaps:true })) },
+    options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:"index", intersect:false },
+      plugins:{ legend:{ position:"bottom", labels:{ boxWidth:12 } } }, scales:{ y:{ ticks:{ callback:v => v.toFixed(2) + "%" } } } } });
+  document.querySelectorAll("canvas[data-fly]").forEach(cv => {
+    const h = D.fly[cv.dataset.fly]; if (!h) return;
+    const avg = h.v.reduce((a, b) => a + b, 0) / h.v.length;
+    new Chart(cv, { type:"line", data:{ labels:h.d, datasets:[
+      { label:"버터플라이 (bp)", data:h.v, borderColor:"#4dabf7", borderWidth:1.6, pointRadius:0 },
+      { label:"1년 평균", data:h.v.map(() => avg), borderColor:css("--muted"), borderDash:[4,4], borderWidth:1, pointRadius:0 } ]},
+      options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:"index", intersect:false },
+        plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ maxTicksLimit:5 } } } } });
+  });
+}
+
+// 리스크: 포지션 → DV01 · 시나리오 · 스트레스
+const R = D.risk, NAMES = Object.keys(R.curves);
+function interp(pts, t){ if (!pts.length) return null; if (t <= pts[0][0]) return pts[0][1]; if (t >= pts[pts.length-1][0]) return pts[pts.length-1][1];
+  for (let i = 0; i < pts.length - 1; i++){ const [t0,y0] = pts[i], [t1,y1] = pts[i+1]; if (t0 <= t && t <= t1) return y0 + (y1-y0)*(t-t0)/(t1-t0); } return null; }
+function price(c, y, T){ const n = Math.max(1, Math.round(T*2)), r = y/200, cp = c/2; let p = 0;
+  for (let k = 1; k <= n; k++) p += cp / Math.pow(1+r, k); return p + 100 / Math.pow(1+r, n); }
+const KEY = "nois-bond-pos";
+let P = JSON.parse(localStorage.getItem(KEY) || "null") || [{ amt:100, cv:"국고채", T:3 }, { amt:50, cv:NAMES.includes("여전채 AA−") ? "여전채 AA−" : "국고채", T:3 }];
+const shiftScen = {
+  "평행 +25bp": (T, cr) => 25, "평행 +50bp": (T, cr) => 50, "평행 +100bp": (T, cr) => 100, "평행 −50bp": (T, cr) => -50,
+  "스티프닝": T => T <= 2 ? -10 : T >= 10 ? 20 : -10 + 30*(T-2)/8, "플래트닝": T => T <= 2 ? 10 : T >= 10 ? -20 : 10 - 30*(T-2)/8,
+  "크레딧 확대 +50bp": (T, cr) => cr ? 50 : 0 };
+const fmt = v => (v >= 0 ? "+" : "−") + Math.abs(v).toLocaleString("ko-KR", { maximumFractionDigits:1 });
+function pnl(dy){ // dy(T, isCredit) → bp, 결과: 억원
+  return P.reduce((s, p) => { const pts = R.curves[p.cv] || []; const y = interp(pts, p.T); if (y == null || !p.amt) return s;
+    const cr = p.cv !== "국고채"; return s + p.amt * (price(y, y + dy(p.T, cr)/100, p.T) - price(y, y, p.T)) / 100; }, 0); }
+function draw(){
+  localStorage.setItem(KEY, JSON.stringify(P));
+  const box = document.getElementById("pos"); box.innerHTML = "";
+  P.forEach((p, i) => {
+    const row = document.createElement("div"); row.className = "pos-row";
+    row.innerHTML = `<input type="number" min="0" step="10" value="${p.amt}"><select>${NAMES.map(n => `<option ${n === p.cv ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <input type="number" min="0.5" max="30" step="0.5" value="${p.T}"><button title="삭제">✕</button>`;
+    const [a, s, t, x] = row.children;
+    a.oninput = () => { p.amt = +a.value; calc(); }; s.onchange = () => { p.cv = s.value; calc(); }; t.oninput = () => { p.T = +t.value; calc(); };
+    x.onclick = () => { P.splice(i, 1); draw(); }; box.appendChild(row);
+  });
+  calc();
+}
+document.getElementById("add").onclick = () => { P.push({ amt:100, cv:"국고채", T:5 }); draw(); };
+function calc(){
+  localStorage.setItem(KEY, JSON.stringify(P));
+  const amt = P.reduce((s, p) => s + (+p.amt || 0), 0);
+  const dv01 = -pnl(() => 1) * 1e4;   // 억원 → 만원
+  let wy = 0, wd = 0;
+  P.forEach(p => { const y = interp(R.curves[p.cv] || [], p.T); if (y == null) return; const d = (price(y, y - 0.01, p.T) - price(y, y + 0.01, p.T)) / (2 * 0.0001 * price(y, y, p.T));
+    wy += p.amt * y; wd += p.amt * d; });
+  document.getElementById("tot").innerHTML =
+    `<div class="box"><div class="l">총 금액</div><div class="v">${amt.toLocaleString("ko-KR")}억</div></div>` +
+    `<div class="box"><div class="l">DV01 (1bp당)</div><div class="v">${Math.round(dv01).toLocaleString("ko-KR")}만원</div></div>` +
+    `<div class="box"><div class="l">평균 금리 · 듀레이션</div><div class="v">${amt ? (wy/amt).toFixed(2) : "—"}% · ${amt ? (wd/amt).toFixed(2) : "—"}</div></div>`;
+  let h = "<tr><th class='l'>시나리오</th><th>손익</th><th>금액 대비</th></tr>";
+  for (const [n, f] of Object.entries(shiftScen)){ const v = pnl(f);
+    h += `<tr><td class="l">${n}</td><td class="${v >= 0 ? "pos" : "neg"}"><b>${fmt(v)}억</b></td><td>${amt ? fmt(v/amt*100) + "%" : "—"}</td></tr>`; }
+  document.getElementById("scen").innerHTML = h;
+  let s = "<tr><th class='l'>사건 (기간)</th><th>국고 3년·10년</th><th>크레딧</th><th>손익</th></tr>";
+  for (const e of R.stress){ const f = (T, cr) => interp(e.ktb, T) + (cr ? e.credit : 0), v = pnl(f);
+    s += `<tr><td class="l"><b>${e.name}</b><div class="yy">${e.from} ~ ${e.to} · ${e.desc}</div></td>
+      <td>${fmt(interp(e.ktb, 3))} · ${fmt(interp(e.ktb, 10))}bp</td><td>${fmt(e.credit)}bp</td><td class="${v >= 0 ? "pos" : "neg"}"><b>${fmt(v)}억</b></td></tr>`; }
+  document.getElementById("stress").innerHTML = s;
+}
+draw();
+</script><script>
+if ("serviceWorker" in navigator) { Promise.resolve().catch(() => {}); }
+let _pwaEvt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); _pwaEvt = e;
+  if (document.getElementById("pwaBtn")) return;
+  const b = document.createElement("button"); b.id = "pwaBtn"; b.textContent = "📱 앱 설치";
+  b.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:99;background:#4dabf7;color:#0b1015;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer";
+  b.onclick = async () => { b.remove(); _pwaEvt.prompt(); _pwaEvt = null; };
+  document.body.appendChild(b);
+});
+</script>
+<script>
+(function(){
+  var de = document.documentElement;
+  /* 테마: 자동 → 라이트 → 다크 */
+  var NEXT = { auto:"light", light:"dark", dark:"auto" };
+  var LABEL = { auto:"🌗 자동", light:"☀️ 라이트", dark:"🌙 다크" };
+  function meta(){ var c = getComputedStyle(de).getPropertyValue("--bg").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
+
+  /* 페이지 목록 (하단 탭 4개 + 더보기) */
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
+  var cur = location.pathname.split("/").pop() || "index.html";
+  var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+
+  /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
+  var bar = document.createElement("div"); bar.id = "appbar";
+  bar.innerHTML = '<span class="brand">NOIS</span><span class="pg">' + (NAMES[cur] || "") + '</span>';
+  var b = document.createElement("button"); b.id = "themeBtn"; b.title = "화면 모드 바꾸기";
+  b.textContent = LABEL[de.getAttribute("data-theme-mode")] || LABEL.auto;
+  b.onclick = function(){
+    var m = NEXT[de.getAttribute("data-theme-mode")] || "light";
+    localStorage.setItem("nois-theme", m);
+    if (window.Chart) { location.reload(); return; }
+    var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+    de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
+  };
+  bar.appendChild(b);
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  /* 하단 탭 + 더보기 */
+  var tb = document.createElement("nav"); tb.id = "tabbar";
+  TABS.forEach(function(t){ tb.insertAdjacentHTML("beforeend",
+    '<a href="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : '') + '><span class="nois-ic">' + t[1] + '</span>' + t[2] + '</a>'); });
+  var inMore = MORE.some(function(m){ return m[0] === cur; });
+  var mb = document.createElement("button"); if (inMore) mb.className = "on";
+  mb.innerHTML = '<span class="nois-ic">☰</span>더보기'; tb.appendChild(mb);
+  var sh = document.createElement("div"); sh.id = "moresheet";
+  sh.innerHTML = MORE.map(function(m){ return '<a href="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join("");
+  mb.onclick = function(e){ e.stopPropagation(); sh.classList.toggle("open"); };
+  document.addEventListener("click", function(e){ if (!sh.contains(e.target)) sh.classList.remove("open"); });
+  document.body.appendChild(sh); document.body.appendChild(tb);
+
+  /* 페이지마다 흩어져 있던 이동 링크 줄은 하단 탭이 대신하므로 숨김 */
+  var w = document.querySelector(".wrap");
+  if (w) {
+    var f = w.firstElementChild;
+    if (f && f.tagName === "DIV" && f.children.length && Array.prototype.every.call(f.children, function(c){ return c.tagName === "A"; })) f.remove();
+    w.querySelectorAll(".back").forEach(function(x){ x.remove(); });
+    w.querySelectorAll(".sub").forEach(function(sub){
+      var links = sub.querySelectorAll('a[href*=".html"]'); if (!links.length) return;
+      links.forEach(function(a){ a.remove(); });
+      sub.innerHTML = sub.innerHTML.replace(/(\s*·\s*)+(<br>\s*)?(\s*·\s*)*$/, "").replace(/(\s*·\s*){2,}/g, " · ").replace(/<br>\s*$/, "");
+    });
+  }
+  meta();
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", function(){
+    if (de.getAttribute("data-theme-mode") === "auto") location.reload();
+  });
+})();
+</script>
+<div id="v2credit">배경 사진: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_(New_York,_USA),_Wall_Street_--_2012_--_6614.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div><div id="v2note">v2 미리보기<a href="../index.html">← 지금 디자인</a></div></body></html>

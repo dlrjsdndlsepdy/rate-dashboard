@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지표 가이드 · Rates & Spreads Dashboard</title>
+<style>
+  :root { --bg:#0f1419; --card:#1a2028; --line:#2a323d; --fg:#e6e9ee; --muted:#8b95a3; --accent:#4dabf7; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+         background:var(--bg); color:var(--fg); line-height:1.65; }
+  .wrap { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  h1 { font-size:24px; margin:8px 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:20px; }
+  nav.toc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:28px; font-size:14px; }
+  nav.toc b { display:block; margin-bottom:6px; }
+  nav.toc a { margin-right:14px; display:inline-block; }
+  h2 { font-size:19px; margin:36px 0 4px; padding-top:8px; border-top:1px solid var(--line); }
+  .tabdesc { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; scroll-margin-top:16px; }
+  .item:target { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .item h3 { font-size:16px; margin:0 0 6px; }
+  .item p { margin:6px 0; font-size:14px; }
+  .k { display:inline-block; min-width:74px; color:var(--muted); font-size:12px; font-weight:700; }
+  .src { color:var(--muted); font-size:12px; }
+  dl.basics { margin:0; }
+  dl.basics dt { font-weight:700; font-size:14px; margin-top:10px; }
+  dl.basics dd { margin:2px 0 0; color:#c5ccd6; font-size:14px; }
+  .back { font-size:14px; }
+</style><!--pwa-->
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOIS">
+<script>
+(function(){
+  var m = localStorage.getItem("nois-theme") || "auto";
+  var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute("data-theme-mode", m);
+})();
+</script>
+<style>
+html[data-theme=light] { color-scheme:light; --bg:#f4f6f9; --card:#ffffff; --line:#dbe0e6; --fg:#1a1f26; --muted:#5c6773;
+  --accent:#1c7ed6; --up:#e03131; --down:#1c7ed6; --warn:#e67700; --pos:#2b8a3e; --neg:#e03131; --box:#eef1f5; }
+html[data-theme=dark] { color-scheme:dark; }
+html[data-theme=light] .k, html[data-theme=light] .cm, html[data-theme=light] .cp, html[data-theme=light] .mc { background:var(--box) !important; }
+html[data-theme=light] select, html[data-theme=light] input { background:#fff !important; }
+html[data-theme=light] .pos, html[data-theme=light] td.g, html[data-theme=light] .chip.p { color:var(--pos) !important; }
+html[data-theme=light] .neg, html[data-theme=light] td.r, html[data-theme=light] .chip.n { color:var(--neg) !important; }
+html[data-theme=light] .chip.p { border-color:#8ce99a !important; } html[data-theme=light] .chip.n { border-color:#ffa8a8 !important; }
+html[data-theme=light] .up { color:var(--up) !important; } html[data-theme=light] .down { color:var(--down) !important; }
+html[data-theme=light] dl.basics dd, html[data-theme=light] td.why { color:#3d4652 !important; }
+html[data-theme=light] .ranges button.on, html[data-theme=light] .tag, html[data-theme=light] #pwaBtn { color:#fff !important; }
+html[data-theme=light] [style*="color:#ffd43b"] { color:#e67700 !important; }
+html[data-theme=light] [style*="color:#63e6be"] { color:#0ca678 !important; }
+html[data-theme=light] [style*="color:#da77f2"] { color:#ae3ec9 !important; }
+html[data-theme=light] button[style*="#1f2731"] { background:var(--box) !important; color:var(--fg) !important; border-color:var(--line) !important; }
+/* ── 공통 앱 화면: 상단 바 · 하단 탭 · 읽기 쉬운 기본 스타일 ── */
+body { font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+.wrap { padding-top:12px !important; }
+h1 { font-size:22px !important; letter-spacing:-0.3px; margin:10px 0 4px !important; }
+h2 { font-size:17px !important; letter-spacing:-0.2px; margin-top:28px !important; }
+.sub { font-size:12.5px !important; color:var(--muted); }
+.card, .panel, .item { border-radius:14px !important; }
+html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=light] .item { box-shadow:0 1px 3px rgba(16,24,40,.06); }
+.tabs { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs button { white-space:nowrap; padding:10px 12px !important; }
+.ranges { flex-wrap:wrap; }
+#appbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
+#appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
+#appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+#tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
+  border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+#tabbar a, #tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 0 7px;
+  color:var(--muted); font-size:11px; font-weight:600; background:none; border:none; cursor:pointer; text-decoration:none; font-family:inherit; margin:0; border-radius:0; box-shadow:none; line-height:1.3; }
+#tabbar .nois-ic { font-size:19px; line-height:1.2; }
+#tabbar .on { color:var(--accent); }
+#moresheet { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); z-index:49; display:none;
+  background:var(--card); border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(0,0,0,.18); padding:6px 0; }
+#moresheet.open { display:block; }
+#moresheet a { display:block; padding:12px 20px; color:var(--fg); font-size:15px; text-decoration:none; }
+#moresheet a.on { color:var(--accent); font-weight:700; }
+#pwaBtn { bottom:calc(72px + env(safe-area-inset-bottom)) !important; }
+</style>
+<!--v2-->
+<style>
+/* ── v2: 월스트리트 배경 ── */
+html { background:#05080d; }
+body { background:transparent !important; }
+body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(bg.jpg) center 30% / cover no-repeat, #0a1220 url(bg.svg) center bottom / cover no-repeat;
+  filter:saturate(.75) blur(1.5px); transform:scale(1.03); }
+body::after { content:""; position:fixed; inset:0; z-index:-1;
+  background:linear-gradient(180deg, rgba(5,8,13,.55) 0%, rgba(5,8,13,.68) 40%, rgba(5,8,13,.80) 100%); }
+html[data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
+:root, html[data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
+html[data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
+.card, .panel, .item, details.guide, #tabbar, #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
+#appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
+html[data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
+#appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
+html[data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+#appbar .brand::after { content:" v2"; font-family:inherit; font-size:11px; letter-spacing:0; opacity:.7; }
+.wrap > h1, .wrap > .sub, .wrap > h2, .lead, .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
+html[data-theme=light] .wrap > h1, html[data-theme=light] .wrap > .sub, html[data-theme=light] .wrap > h2, html[data-theme=light] .lead, html[data-theme=light] .desc { text-shadow:none; }
+h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
+.tabs button.on, #btabs button.on { border-bottom-color:#d4af37 !important; }
+.ranges button.on, .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
+#tabbar .on { color:#d4af37 !important; }
+html[data-theme=light] #tabbar .on { color:#9a7b1c !important; }
+#v2note { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(66px + env(safe-area-inset-bottom)); z-index:60;
+  background:rgba(212,175,55,.95); color:#111; font-size:12px; font-weight:700; border-radius:999px; padding:4px 12px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+#v2note a { color:#111; text-decoration:underline; margin-left:6px; }
+#v2credit { text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
+#v2credit a { color:inherit; }
+</style>
+</head>
+<body><div class="wrap">
+  <div class="back"><a href="index.html">← 🇰🇷 한국 대시보드</a> · <a href="us.html">🇺🇸 미국 대시보드</a> · <a href="daily.html">🧭 오늘의 해석</a> · <a href="logic.html">🧩 해석 로직</a></div>
+  <h1>지표 가이드</h1>
+  <div class="sub">대시보드의 각 곡선과 카드가 무엇을 뜻하는지, 어떻게 읽는지 정리한 페이지예요. · 갱신 2026-12-07 20:13 KST</div>
+  <nav class="toc"><b>바로가기</b><a href="#basics">기본 용어</a> <a href="#common">공통</a> <a href="#curve">금리 기대·커브</a> <a href="#capital">캐피탈</a> <a href="#credit">기업금융</a> <a href="#insurance">보험</a> <a href="#bank">은행</a> <a href="#risk">위험자산</a> · <a href="#us">🇺🇸 미국</a> <a href="#us-curve">커브</a> <a href="#us-policy">정책·단기</a> <a href="#us-credit">크레딧</a> <a href="#us-inflation">물가·실질</a> <a href="#us-risk">위험자산</a> <a href="#us-korea">한미 비교</a></nav>
+  <h2 id="basics">기본 용어</h2>
+  <div class="item"><dl class="basics"><dt>bp (베이시스 포인트)</dt><dd>0.01%p예요. 금리가 3.50%에서 3.62%가 되면 '12bp 올랐다'고 해요.</dd><dt>스프레드</dt><dd>두 금리의 차이예요. 국고채 대비 스프레드는 '신용 위험에 대한 추가 보상'으로 읽어요.</dd><dt>최종호가수익률</dt><dd>금융투자협회가 지정 증권사들로부터 받은 호가를 평균 낸 금리예요. 하루 두 번 발표돼요. 국고채·대표 회사채처럼 거래가 활발한 채권에 쓰여요.</dd><dt>민평 (시가평가기준수익률)</dt><dd>민간 채권평가사 5곳(나이스P&I, 한국자산평가, KIS자산평가, 에프앤자산평가, 이지자산평가)이 평가한 금리의 평균이에요. 등급·만기별로 촘촘하게 나와서 여전채·하위 등급 비교에 써요.</dd><dt>기준을 섞지 않기</dt><dd>최종호가 기준 지표와 민평 기준 지표를 직접 빼서 비교하면 안 돼요. 그래서 민평 지표의 스프레드는 같은 민평 국고 3년을 기준으로 계산했어요.</dd><dt>1년 중 위치</dt><dd>최근 약 260영업일 중 오늘 값보다 낮았던 날의 비율이에요. 0이면 1년 최저, 100이면 1년 최고예요.</dd><dt>전일 대비</dt><dd>직전 영업일 대비 변화예요. 금리(%)는 bp로 환산해 보여줘요.</dd></dl></div>
+  <h2 id="common">공통 탭</h2><p class="tabdesc">국고채 커브와 대표 회사채 금리. 모든 금리의 출발점이에요. <a href="index.html#common">대시보드에서 보기 →</a></p><div class="item" id="ktb3"><h3>국고채 3년</h3>
+  <p><span class="k">무엇인가</span>정부가 발행한 만기 3년 국채의 시장금리예요. 국내 채권시장의 대표 지표물이에요.</p>
+  <p><span class="k">왜 중요한가</span>향후 1~3년 기준금리 경로에 대한 시장 기대가 가장 직접적으로 반영돼요. 회사채·여전채·대출금리의 '무위험 기준선' 역할을 해요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 시장이 금리 인상(또는 인하 지연)을 예상한다는 뜻, 내리면 인하 기대가 커진다는 뜻이에요. 다른 채권 금리는 대부분 '국고 3년 + 스프레드'로 이해하면 돼요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="ktb10"><h3>국고채 10년</h3>
+  <p><span class="k">무엇인가</span>만기 10년 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>장기 성장률·물가 기대와 함께 미국 국채 금리 같은 해외 변수의 영향을 크게 받아요. 장기 대출, 보험·연기금 운용의 기준이에요.</p>
+  <p><span class="k">어떻게 읽나</span>3년물보다 경기 전망과 글로벌 금리에 더 민감해요. 미 국채 10년과 같은 방향으로 움직이는 날이 많아요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="corp_aa"><h3>회사채 AA− 3년</h3>
+  <p><span class="k">무엇인가</span>신용등급 AA−인 우량 기업 무보증 회사채(만기 3년)의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>국내 회사채 시장의 대표 지표예요. 기업들이 시장에서 돈을 빌리는 비용의 기준선이에요.</p>
+  <p><span class="k">어떻게 읽나</span>국고 3년보다 높은 만큼이 '신용 위험 프리미엄'이에요. 아래 회사채 크레딧 스프레드와 같이 보세요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="term_spread_bp"><h3>장단기 스프레드 (10Y−3Y)</h3>
+  <p><span class="k">무엇인가</span>국고 10년 금리에서 국고 3년 금리를 뺀 값이에요. 수익률 곡선(커브)의 기울기예요.</p>
+  <p><span class="k">왜 중요한가</span>경기 전망과 통화정책 기대를 함께 보여주는 대표 지표예요. 은행처럼 단기로 조달해 장기로 운용하는 곳의 수익성과도 연결돼요.</p>
+  <p><span class="k">어떻게 읽나</span>커지면 '스티프닝'(장기 금리가 상대적으로 높아짐), 작아지면 '플래트닝'이에요. 0 아래로 내려가는 '역전'은 흔히 경기 둔화 신호로 해석돼요.</p>
+  <p class="src">출처 · ECOS 국고 10년 − 국고 3년</p></div><div class="item" id="corp_spread_bp"><h3>회사채 크레딧 스프레드</h3>
+  <p><span class="k">무엇인가</span>회사채 AA− 3년 금리에서 국고 3년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>투자자들이 우량 기업의 신용 위험에 얼마를 더 요구하는지 보여줘요. 기업 자금 조달 여건의 온도계예요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 신용 위험 회피(조달 여건 악화), 좁혀지면 크레딧 선호(조달 여건 개선)예요.</p>
+  <p class="src">출처 · ECOS 회사채 AA− 3년 − 국고 3년 (둘 다 최종호가 기준)</p></div><h2 id="curve">금리 기대·커브 탭</h2><p class="tabdesc">국고채 1~30년 전체 커브와 통안증권으로 시장의 기준금리 기대를 읽어요. <a href="index.html#curve">대시보드에서 보기 →</a></p><div class="item" id="bok_rate"><h3>한국은행 기준금리</h3>
+  <p><span class="k">무엇인가</span>한국은행 금융통화위원회가 정하는 정책금리예요.</p>
+  <p><span class="k">왜 중요한가</span>모든 원화 금리의 닻이에요. 단기 금리는 '지금 기준금리 + 앞으로의 변경 기대'로 움직여요.</p>
+  <p><span class="k">어떻게 읽나</span>변경은 금통위가 열리는 날에만 일어나요. 그 사이에는 통안 1·2년과의 차이로 시장의 예상을 봐요.</p>
+  <p class="src">출처 · ECOS 722Y001 (한국은행 기준금리, 일별)</p></div><div class="item" id="msb1"><h3>통안증권 1년</h3>
+  <p><span class="k">무엇인가</span>한국은행이 유동성 조절을 위해 발행하는 만기 1년 채권의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>발행자가 한국은행이라 신용위험이 사실상 없고, 만기가 짧아 향후 1년 기준금리 기대를 가장 깨끗하게 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>기준금리보다 뚜렷하게 낮으면 1년 안에 인하, 높으면 인상을 시장이 가격에 반영하고 있다는 뜻이에요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="msb2"><h3>통안증권 2년</h3>
+  <p><span class="k">무엇인가</span>만기 2년 통안증권의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>1년물보다 조금 더 먼 시점까지의 정책금리 경로를 반영해요.</p>
+  <p><span class="k">어떻게 읽나</span>1년물과 2년물이 같이 내려가면 인하 사이클이 길게 이어질 거라는 기대, 2년물만 내려가면 인하가 늦게 올 거라는 기대로 읽어요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="msb1_policy_bp"><h3>통안 1년 − 기준금리</h3>
+  <p><span class="k">무엇인가</span>통안증권 1년 금리에서 현재 기준금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>기대가설에 따르면 1년 금리 ≈ 향후 1년 동안의 기대 기준금리 평균 + 작은 프리미엄이에요. 그래서 이 차이가 '시장이 예상하는 금리 변경 폭'의 근사치가 돼요.</p>
+  <p><span class="k">어떻게 읽나</span>대략 −25bp면 1년 안에 한 번 인하(25bp)를 거의 다 반영한 셈이에요. 프리미엄과 수급 영향이 섞여 있어서 ±15bp 안쪽은 동결 기대로 봐요.</p>
+  <p class="src">출처 · ECOS 통안 1년 − 기준금리</p></div><div class="item" id="ktb1"><h3>국고채 1년</h3>
+  <p><span class="k">무엇인가</span>만기 1년 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>커브의 가장 앞부분이에요. 통안 1년과 함께 단기 정책 기대를 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>3년물보다 정책 변화에 더 즉각적으로 반응해요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="ktb2"><h3>국고채 2년</h3>
+  <p><span class="k">무엇인가</span>만기 2년 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>미국 2년물처럼 '정책금리 경로'에 가장 민감한 구간이에요.</p>
+  <p><span class="k">어떻게 읽나</span>2년물이 기준금리보다 크게 낮으면 인하 사이클 기대가 강하다는 뜻이에요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="ktb5"><h3>국고채 5년</h3>
+  <p><span class="k">무엇인가</span>만기 5년 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>중기 구간이에요. 기업 중장기 차입, 캐피탈의 5년물 조달과 기준 만기가 비슷해요.</p>
+  <p><span class="k">어떻게 읽나</span>3년물과 10년물 사이에서 커브의 '배' 모양(볼록함)을 확인할 때 써요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="ktb20"><h3>국고채 20년</h3>
+  <p><span class="k">무엇인가</span>만기 20년 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>보험사·연기금이 부채 듀레이션을 맞추려고 30년물과 함께 많이 사는 구간이에요.</p>
+  <p><span class="k">어떻게 읽나</span>20년과 30년이 10년보다 낮게 내려가면 초장기 수요가 강하다는 뜻이에요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><h2 id="capital">캐피탈 탭</h2><p class="tabdesc">캐피탈·카드사의 조달 비용과 단기 자금시장 상황이에요. <a href="index.html#capital">대시보드에서 보기 →</a></p><div class="item" id="yeojeon_aa"><h3>여전채 AA− 3년</h3>
+  <p><span class="k">무엇인가</span>여신전문금융회사(캐피탈·카드사)가 발행하는 채권 중 신용등급 AA−, 만기 3년짜리의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>캐피탈사는 예금을 받을 수 없어서 돈의 대부분을 여전채·CP·차입으로 조달해요. 그래서 여전채 금리가 곧 캐피탈사의 '원가'예요. AA급은 대형 캐피탈·카드사 수준이에요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 캐피탈사의 조달 비용이 늘어 대출금리 인상이나 마진 축소 압력이 생겨요.</p>
+  <p class="src">출처 · KOFIA 채권시가평가기준수익률(민평, 평가사 평균) · '금융채 II(금융기관채) 무보증 AA−'</p></div><div class="item" id="yeojeon_a_plus"><h3>여전채 A+ 3년</h3>
+  <p><span class="k">무엇인가</span>신용등급 A+ 여전채(만기 3년)의 평가 금리예요. 중소형 캐피탈사 수준이에요.</p>
+  <p><span class="k">왜 중요한가</span>부동산 PF 익스포저가 큰 중소형사일수록 등급이 낮고 조달 부담이 커요. AA−와 비교하면 업계 안의 '차별화' 정도를 볼 수 있어요.</p>
+  <p><span class="k">어떻게 읽나</span>AA−보다 더 빨리 오르면 시장이 중소형사의 위험을 따로 가격에 반영하기 시작했다는 뜻이에요.</p>
+  <p class="src">출처 · KOFIA 민평 · '금융채 II(금융기관채) 무보증 A+'</p></div><div class="item" id="yeojeon_spread_bp"><h3>여전채 AA− 크레딧 스프레드</h3>
+  <p><span class="k">무엇인가</span>여전채 AA− 3년 금리에서 같은 민평 기준 국고 3년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>금리 수준 변화(국고채 움직임)를 걷어내고 '캐피탈 업권에 대한 신용 위험 평가'만 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 시장이 여전사 전반을 더 위험하게 본다는 뜻이에요. 일반 회사채 스프레드와 비교하면 업권 고유의 문제인지 시장 전체의 문제인지 구분할 수 있어요.</p>
+  <p class="src">출처 · KOFIA 민평 여전채 AA− − 민평 국고 3년</p></div><div class="item" id="yeojeon_grade_bp"><h3>여전채 등급 스프레드 (A+ − AA−)</h3>
+  <p><span class="k">무엇인가</span>여전채 A+ 금리에서 AA− 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>대형사와 중소형사 사이 조달 비용 격차예요. PF 부실이 하위 등급사에 몰리는지 보여주는 '차별화' 지표예요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 차별화 심화예요. 민평 등급 간격은 평가사들이 천천히 조정해서 원래 잘 안 움직이기 때문에, 몇 bp만 움직여도 의미 있는 신호로 봐요.</p>
+  <p class="src">출처 · KOFIA 민평 A+ − AA−</p></div><div class="item" id="yeojeon_aa_1y"><h3>여전채 AA− 1년</h3>
+  <p><span class="k">무엇인가</span>여전채 AA− 중 잔존만기 1년짜리의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>캐피탈사의 단기 차환 비용이에요. CP와 함께 단기 조달 원가를 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>3년물과의 차이로 지금 짧게 빌리는 게 유리한지 길게 빌리는 게 유리한지 판단할 수 있어요.</p>
+  <p class="src">출처 · KOFIA 민평 · '금융채 II(금융기관채) 무보증 AA−' 1년</p></div><div class="item" id="yeojeon_aa_5y"><h3>여전채 AA− 5년</h3>
+  <p><span class="k">무엇인가</span>여전채 AA− 중 잔존만기 5년짜리의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>장기 조달 비용이에요. 리스·할부 등 만기가 긴 자산과 맞추기 위한 조달의 기준이에요.</p>
+  <p><span class="k">어떻게 읽나</span>5년물이 많이 오르면 장기 조달을 미루고 단기로 버티려는 유인이 생기지만, 그만큼 차환 위험이 커져요.</p>
+  <p class="src">출처 · KOFIA 민평 · '금융채 II(금융기관채) 무보증 AA−' 5년</p></div><div class="item" id="yeojeon_term_bp"><h3>여전채 기간 프리미엄 (5Y − 1Y)</h3>
+  <p><span class="k">무엇인가</span>여전채 AA− 5년 금리에서 1년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>길게 빌릴 때 추가로 내는 비용이에요. 조달 만기 전략(단기 차환 vs 장기 고정)의 핵심 판단 근거예요.</p>
+  <p><span class="k">어떻게 읽나</span>크면 장기 조달이 비싸서 단기 조달이 늘기 쉽고, 작거나 음수면 장기물로 만기를 늘리기 좋은 시기예요. 국고채 기간 프리미엄과 비교하면 업권 고유의 장기 신용 프리미엄도 볼 수 있어요.</p>
+  <p class="src">출처 · KOFIA 민평 여전채 AA− 5년 − 1년</p></div><div class="item" id="yeojeon_bank_bp"><h3>여전채 − 은행채 격차</h3>
+  <p><span class="k">무엇인가</span>여전채 AA− 3년 금리에서 시중은행채 AAA 3년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>캐피탈과 은행은 기업대출에서 경쟁해요. 같은 만기로 시장에서 돈을 빌릴 때 캐피탈이 은행보다 얼마나 더 내는지 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 시장이 비은행 업권의 위험을 따로 더 가격에 반영한다는 뜻이고, 캐피탈의 대출 가격 경쟁력이 떨어져요. 실제 은행은 예금 조달 비중이 커서 원가 격차는 이보다 더 커요.</p>
+  <p class="src">출처 · KOFIA 민평 여전채 AA− − 은행채 AAA (모두 3년)</p></div><div class="item" id="cp91"><h3>CP 91일</h3>
+  <p><span class="k">무엇인가</span>기업어음(CP) 만기 91일물의 시장금리예요. 최상위 등급(A1) 기준이에요.</p>
+  <p><span class="k">왜 중요한가</span>CP는 기업과 금융회사의 대표적인 단기 무담보 조달 수단이에요. 캐피탈사와 PF 유동화 구조(ABCP 등)도 단기 조달에 많이 의존해요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 단기 차환 비용이 늘어요. 2022년 하반기 단기 자금시장 경색 때처럼 급등하면 유동성 위기 신호가 될 수 있어요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별)</p></div><div class="item" id="cd91"><h3>CD 91일</h3>
+  <p><span class="k">무엇인가</span>은행이 발행하는 양도성예금증서(CD) 만기 91일물의 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>변동금리 대출과 원화 금리스왑(IRS)의 기준금리로 쓰여요. 은행권 단기 조달 비용의 대표 지표예요.</p>
+  <p><span class="k">어떻게 읽나</span>기준금리 기대를 빠르게 반영해요. 오르면 CD 연동 대출금리도 따라 올라요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별)</p></div><div class="item" id="cp_cd_spread_bp"><h3>CP − CD 스프레드</h3>
+  <p><span class="k">무엇인가</span>CP 91일 금리에서 CD 91일 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>같은 만기에서 '은행'보다 '기업·비은행'에게 얼마를 더 요구하는지 보여줘요. 단기 자금시장의 신용 스트레스 지표예요.</p>
+  <p><span class="k">어떻게 읽나</span>평소엔 좁게 유지되다가 자금시장이 경색되면 크게 벌어져요. 장기 크레딧 스프레드보다 먼저 움직이는 경우가 많아요.</p>
+  <p class="src">출처 · ECOS CP 91일 − CD 91일</p></div><h2 id="credit">기업금융 탭</h2><p class="tabdesc">캐피탈 기업금융의 실제 고객층인 중견·중소기업(A~BBB급)의 조달 비용이에요. <a href="index.html#credit">대시보드에서 보기 →</a></p><div class="item" id="corp_aa_mp"><h3>회사채 AA− 3년 (민평)</h3>
+  <p><span class="k">무엇인가</span>공모 무보증 회사채 AA−(만기 3년)의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>공통 탭의 회사채 AA−와 같은 등급이지만, 등급 간 비교를 정확히 하려고 A−·BBB+와 같은 민평 기준으로 맞췄어요.</p>
+  <p><span class="k">어떻게 읽나</span>아래 A−, BBB+와의 차이(등급 스프레드)를 계산하는 기준선이에요.</p>
+  <p class="src">출처 · KOFIA 민평 · '회사채 I(공모사채) 무보증 AA−'</p></div><div class="item" id="corp_a_minus"><h3>회사채 A− 3년</h3>
+  <p><span class="k">무엇인가</span>신용등급 A− 회사채(만기 3년)의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>투자등급 하단의 중견기업 수준이에요. 캐피탈 기업여신의 금리를 비교할 때 현실적인 기준이 돼요.</p>
+  <p><span class="k">어떻게 읽나</span>이 금리가 높을수록 기업이 회사채 대신 캐피탈·은행 대출 같은 다른 조달 경로를 찾게 돼요.</p>
+  <p class="src">출처 · KOFIA 민평 · '회사채 I(공모사채) 무보증 A−'</p></div><div class="item" id="corp_bbb_plus"><h3>회사채 BBB+ 3년</h3>
+  <p><span class="k">무엇인가</span>신용등급 BBB+ 회사채(만기 3년)의 평가 금리예요. 투자등급의 가장 아래 구간이에요.</p>
+  <p><span class="k">왜 중요한가</span>BBB급 기업은 공모 회사채 시장 접근이 어려워 캐피탈·메자닌·사모 크레딧의 주요 고객이 돼요.</p>
+  <p><span class="k">어떻게 읽나</span>이 금리 수준이 사실상 해당 기업들이 감당해야 하는 시장 조달 비용이에요.</p>
+  <p class="src">출처 · KOFIA 민평 · '회사채 I(공모사채) 무보증 BBB+'</p></div><div class="item" id="corp_a_spread_bp"><h3>A− 크레딧 스프레드 (vs 국고)</h3>
+  <p><span class="k">무엇인가</span>회사채 A− 3년 금리에서 민평 국고 3년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>중견기업급 신용 위험 프리미엄이에요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 중견기업의 시장 조달 비용이 무위험 금리보다 빠르게 오르고 있다는 뜻이에요.</p>
+  <p class="src">출처 · KOFIA 민평 A− − 민평 국고 3년</p></div><div class="item" id="corp_grade_a_bp"><h3>등급 스프레드 (A− − AA−)</h3>
+  <p><span class="k">무엇인가</span>회사채 A− 금리에서 AA− 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>우량 기업과 중견기업 사이 조달 비용 격차예요. 시장이 하위 등급을 얼마나 피하는지 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 '등급 차별화' 심화예요. 그만큼 하위 등급 기업의 대체 조달 수요(캐피탈·사모 크레딧)가 커져요. 민평 특성상 원래 잘 안 움직여서 작은 변화도 의미가 있어요.</p>
+  <p class="src">출처 · KOFIA 민평</p></div><div class="item" id="corp_grade_bbb_bp"><h3>등급 스프레드 (BBB+ − AA−)</h3>
+  <p><span class="k">무엇인가</span>회사채 BBB+ 금리에서 AA− 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>하이일드 구간까지 포함한 신용 차별화 정도예요.</p>
+  <p><span class="k">어떻게 읽나</span>A−−AA− 보다 먼저, 더 크게 움직이는 경향이 있어요. 경기 둔화 국면에서 가장 민감하게 반응해요.</p>
+  <p class="src">출처 · KOFIA 민평</p></div><h2 id="insurance">보험 탭</h2><p class="tabdesc">보험사 자산·부채 관리(ALM)와 K-ICS에 중요한 초장기 구간이에요. <a href="index.html#insurance">대시보드에서 보기 →</a></p><div class="item" id="ktb30"><h3>국고채 30년</h3>
+  <p><span class="k">무엇인가</span>만기 30년 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>보험사는 부채(보험금 지급 의무)의 만기가 매우 길어서, 자산 듀레이션을 맞추기 위해 초장기 국채를 많이 사요. 그래서 30년물은 보험사 수요의 영향을 크게 받아요.</p>
+  <p><span class="k">어떻게 읽나</span>금리 변화가 K-ICS(보험사 자본건전성) 비율과 보유채권 평가손익에 직접 영향을 줘요.</p>
+  <p class="src">출처 · ECOS 시장금리(일별) · 금융투자협회 최종호가수익률</p></div><div class="item" id="ultra_spread_bp"><h3>초장기 스프레드 (30Y−10Y)</h3>
+  <p><span class="k">무엇인가</span>국고 30년 금리에서 국고 10년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>초장기 구간의 기울기예요. 보험사·연기금의 초장기물 수요가 강하면 30년 금리가 상대적으로 낮아져요.</p>
+  <p><span class="k">어떻게 읽나</span>작아지거나 마이너스(역전)면 초장기물 수요가 강하다는 신호예요. 국내에서는 이 구간이 역전되는 일이 드물지 않아요.</p>
+  <p class="src">출처 · ECOS 국고 30년 − 국고 10년</p></div><h2 id="bank">은행 탭</h2><p class="tabdesc">은행 조달·대출 금리와 단기 자금시장이에요. <a href="index.html#bank">대시보드에서 보기 →</a></p><div class="item" id="bank_aaa"><h3>은행채 AAA 3년</h3>
+  <p><span class="k">무엇인가</span>시중은행이 발행하는 무보증 은행채(AAA, 잔존만기 3년)의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>예금 다음가는 은행의 주요 조달 수단이에요. 은행채 금리는 고정·혼합형 대출금리의 기준으로도 쓰여요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 은행의 시장 조달 비용과 고정금리 대출금리가 함께 오르는 방향이에요.</p>
+  <p class="src">출처 · KOFIA 민평 · '금융채 I(은행채) 무보증 AAA'</p></div><div class="item" id="bank_aaa_1y"><h3>은행채 AAA 1년</h3>
+  <p><span class="k">무엇인가</span>시중은행채 AAA 잔존만기 1년의 평가 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>은행의 단기 시장 조달 비용이에요. CD와 비슷한 구간이라 함께 비교해요.</p>
+  <p><span class="k">어떻게 읽나</span>CD보다 크게 높으면 은행들이 시장 조달에 프리미엄을 얹어 주고 있다는 뜻이에요.</p>
+  <p class="src">출처 · KOFIA 민평 · '금융채 I(은행채) 무보증 AAA' 1년</p></div><div class="item" id="bank_spread_bp"><h3>은행채 AAA 스프레드 (vs 국고 3년)</h3>
+  <p><span class="k">무엇인가</span>은행채 AAA 3년 금리에서 같은 민평 기준 국고 3년 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>금리 수준 변화를 걷어내고 '은행에 대한 시장 신용 평가 + 은행채 수급'만 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>보통 매우 좁고 안정적이에요. 벌어지면 은행채 발행이 몰리거나(수급) 금융권 전반의 위험 인식이 커진 것이라 의미 있는 신호예요.</p>
+  <p class="src">출처 · KOFIA 민평 은행채 AAA − 국고 3년</p></div><div class="item" id="bank_note"><h3>은행 탭에서 보는 지표</h3>
+  <p><span class="k">무엇인가</span>CD 91일, CP 91일, CP − CD 스프레드, 국고채 3년을 함께 봐요.</p>
+  <p><span class="k">왜 중요한가</span>CD는 변동금리 대출의 기준이라 은행 대출금리와 순이자마진(NIM)에 바로 연결돼요. 국고 3년과 CD의 차이로 시장이 기준금리를 어떻게 예상하는지도 볼 수 있어요.</p>
+  <p><span class="k">어떻게 읽나</span>CD가 오르면 대출금리가 오르고, CP−CD가 벌어지면 은행보다 비은행·기업 쪽 단기 자금이 먼저 빡빡해지고 있다는 뜻이에요.</p>
+  <p class="src">출처 · 각 지표 설명은 캐피탈·공통 탭 항목을 참고하세요.</p></div><h2 id="risk">위험자산 탭</h2><p class="tabdesc">주식을 신용위험의 선행지표로 보고 크레딧 스프레드와 함께 읽어요. <a href="index.html#risk">대시보드에서 보기 →</a></p><div class="item" id="kospi"><h3>코스피</h3>
+  <p><span class="k">무엇인가</span>유가증권시장 상장 종목 전체의 시가총액 가중 주가지수예요.</p>
+  <p><span class="k">왜 중요한가</span>주가는 기업 가치에 대한 시장 평가라서 신용위험보다 먼저 움직이는 경우가 많아요(머튼 모형: 주식은 기업 자산에 대한 콜옵션). 국내 위험자산 심리의 대표 지표예요.</p>
+  <p><span class="k">어떻게 읽나</span>주가 하락과 크레딧 스프레드 확대가 겹치면 위험 회피가 확인된 것, 주가는 오르는데 스프레드가 벌어지면 크레딧이 먼저 경고하는 괴리예요. 변화는 %로 표시해요.</p>
+  <p class="src">출처 · ECOS 802Y001 (주식시장 일별)</p></div><div class="item" id="kosdaq"><h3>코스닥</h3>
+  <p><span class="k">무엇인가</span>코스닥시장 상장 종목의 주가지수예요. 중소·성장 기업 비중이 높아요.</p>
+  <p><span class="k">왜 중요한가</span>중소·중견기업에 대한 시장 심리를 보여줘요. 캐피탈 기업금융의 고객층과 가까워 하위 등급 크레딧(A− 스프레드)과 같이 보면 좋아요.</p>
+  <p><span class="k">어떻게 읽나</span>코스피보다 변동성이 커요. 코스닥 급락은 위험 선호 위축의 이른 신호로 읽어요.</p>
+  <p class="src">출처 · ECOS 802Y001 (주식시장 일별)</p></div><h2 id="us" style="font-size:22px;margin-top:48px">🇺🇸 미국 대시보드 지표</h2><p class="tabdesc"><a href="us.html">미국 대시보드 열기 →</a></p><h2 id="us-curve">미국 · 커브 탭</h2><p class="tabdesc">미 국채 수익률 곡선이에요. 출처는 FRED(미 연준 H.15 통계)예요. <a href="us.html#curve">대시보드에서 보기 →</a></p><div class="item" id="ust2"><h3>미 국채 2년</h3>
+  <p><span class="k">무엇인가</span>만기 2년 미 국채의 시장금리(고정만기 기준)예요.</p>
+  <p><span class="k">왜 중요한가</span>향후 1~2년 연준 기준금리 경로에 대한 시장 기대가 가장 잘 반영돼요. 미국판 '국고 3년'이라고 보면 돼요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 연준 긴축(또는 인하 지연) 기대, 내리면 인하 기대가 커진다는 뜻이에요.</p>
+  <p class="src">출처 · FRED DGS2</p></div><div class="item" id="ust10"><h3>미 국채 10년</h3>
+  <p><span class="k">무엇인가</span>만기 10년 미 국채의 시장금리예요. 전 세계 장기금리의 기준이에요.</p>
+  <p><span class="k">왜 중요한가</span>글로벌 채권·주식 가격, 달러, 한국 장기금리까지 움직이는 가장 중요한 금리예요.</p>
+  <p><span class="k">어떻게 읽나</span>물가 기대(BEI)와 실질금리(TIPS)로 나눠 보면 왜 움직였는지 알 수 있어요(물가·실질 탭).</p>
+  <p class="src">출처 · FRED DGS10</p></div><div class="item" id="ust30"><h3>미 국채 30년</h3>
+  <p><span class="k">무엇인가</span>만기 30년 미 국채의 시장금리예요.</p>
+  <p><span class="k">왜 중요한가</span>연기금·보험사 수요와 미국 재정 적자에 대한 우려가 많이 반영되는 구간이에요.</p>
+  <p><span class="k">어떻게 읽나</span>다른 만기보다 많이 오르면 재정·기간 프리미엄 우려로 읽어요.</p>
+  <p class="src">출처 · FRED DGS30</p></div><div class="item" id="s2s10_bp"><h3>2s10s (10Y−2Y)</h3>
+  <p><span class="k">무엇인가</span>미 국채 10년에서 2년을 뺀 값이에요. 미국 커브 기울기의 대표 지표예요.</p>
+  <p><span class="k">왜 중요한가</span>역전(마이너스)은 경기침체 선행 신호로 유명해요. 2022년 중반부터 2024년까지 이례적으로 길게 역전됐었어요.</p>
+  <p><span class="k">어떻게 읽나</span>커지면 스티프닝, 작아지면 플래트닝. 역전에서 플러스로 돌아서는 '역전 해소' 시점도 경기 판단에서 중요하게 봐요.</p>
+  <p class="src">출처 · FRED DGS10 − DGS2</p></div><div class="item" id="s3m10_bp"><h3>10Y−3M</h3>
+  <p><span class="k">무엇인가</span>미 국채 10년에서 3개월을 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>연준이 경기 예측력이 높다고 평가해 온 커브 지표예요. 3개월물은 현재 정책금리를 거의 그대로 반영해요.</p>
+  <p><span class="k">어떻게 읽나</span>마이너스면 '지금 정책금리가 장기 균형보다 높다(긴축적)'는 시장 판단이에요.</p>
+  <p class="src">출처 · FRED DGS10 − DGS3MO</p></div><h2 id="us-policy">미국 · 정책·단기 탭</h2><p class="tabdesc">연준 정책금리와 달러 단기 자금시장이에요. <a href="us.html#policy">대시보드에서 보기 →</a></p><div class="item" id="fed_upper"><h3>연준 기준금리 (상단)</h3>
+  <p><span class="k">무엇인가</span>FOMC가 정하는 연방기금금리 목표 범위의 상단이에요. 하단과 0.25%p 차이로 범위를 정해요.</p>
+  <p><span class="k">왜 중요한가</span>전 세계 달러 금리의 기준이에요. 한국은행 정책과 원/달러 환율에도 직접 영향을 줘요.</p>
+  <p><span class="k">어떻게 읽나</span>FOMC 날에만 바뀌어요. 시장 기대는 2년 금리와 정책 기대 갭으로 봐요.</p>
+  <p class="src">출처 · FRED DFEDTARU · DFEDTARL</p></div><div class="item" id="effr"><h3>실효 연방기금금리 (EFFR)</h3>
+  <p><span class="k">무엇인가</span>은행 간 초단기(오버나이트) 자금 거래의 실제 평균 금리예요.</p>
+  <p><span class="k">왜 중요한가</span>연준 목표 범위 안에서 움직이는지로 정책이 잘 전달되는지 확인해요.</p>
+  <p><span class="k">어떻게 읽나</span>범위 상단에 붙거나 벗어나면 단기 자금 부족 신호예요.</p>
+  <p class="src">출처 · FRED DFF</p></div><div class="item" id="sofr"><h3>SOFR</h3>
+  <p><span class="k">무엇인가</span>미 국채를 담보로 한 하루짜리 환매조건부(레포) 거래 금리예요. LIBOR를 대체한 달러 기준금리예요.</p>
+  <p><span class="k">왜 중요한가</span>달러 변동금리 대출·파생상품의 기준이에요. 은행·보험사의 외화 조달·헤지 비용과 연결돼요.</p>
+  <p><span class="k">어떻게 읽나</span>EFFR보다 크게 튀면 레포시장(달러 담보 자금) 경색 신호예요.</p>
+  <p class="src">출처 · FRED SOFR</p></div><div class="item" id="policy_gap_bp"><h3>정책 기대 갭 (2Y − 기준금리 중간값)</h3>
+  <p><span class="k">무엇인가</span>미 국채 2년 금리에서 연준 기준금리 범위의 중간값을 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>시장이 앞으로 금리를 올릴지 내릴지를 한 숫자로 보여주는 근사 지표예요.</p>
+  <p><span class="k">어떻게 읽나</span>마이너스가 클수록 인하 기대, 플러스면 인상 또는 인하 지연 기대예요. −25bp를 대략 1회 인하로 환산해 읽어요(근사).</p>
+  <p class="src">출처 · FRED DGS2 − (DFEDTARU + DFEDTARL)/2</p></div><h2 id="us-credit">미국 · 크레딧 탭</h2><p class="tabdesc">미국 회사채 시장의 신용 위험 프리미엄이에요. <a href="us.html#credit">대시보드에서 보기 →</a></p><div class="item" id="ig_bp"><h3>투자등급(IG) 스프레드</h3>
+  <p><span class="k">무엇인가</span>BBB 이상 미국 회사채 지수의 국채 대비 옵션조정 스프레드(OAS)예요.</p>
+  <p><span class="k">왜 중요한가</span>우량 기업의 조달 여건이에요. 한국 기업·금융사의 달러채 발행 금리에도 영향을 줘요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 신용 위험 회피예요.</p>
+  <p class="src">출처 · FRED BAMLC0A0CM (ICE BofA US Corporate Index OAS)</p></div><div class="item" id="hy_bp"><h3>하이일드(HY) 스프레드</h3>
+  <p><span class="k">무엇인가</span>BB 이하(투기등급) 미국 회사채 지수의 국채 대비 옵션조정 스프레드예요.</p>
+  <p><span class="k">왜 중요한가</span>경기와 위험 선호에 가장 민감한 크레딧 지표예요. 글로벌 Risk-off가 가장 먼저 보이는 곳이에요.</p>
+  <p><span class="k">어떻게 읽나</span>급하게 벌어지면 글로벌 위험 회피, 좁혀지면 위험 선호예요.</p>
+  <p class="src">출처 · FRED BAMLH0A0HYM2 (ICE BofA US High Yield Index OAS)</p></div><div class="item" id="hy_ig_bp"><h3>HY − IG</h3>
+  <p><span class="k">무엇인가</span>하이일드 스프레드에서 투자등급 스프레드를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>미국 크레딧 시장 안의 등급 차별화 정도예요. 한국 탭의 등급 스프레드와 같은 개념이에요.</p>
+  <p><span class="k">어떻게 읽나</span>벌어지면 하위 등급 기업만 골라 피하는 장이에요.</p>
+  <p class="src">출처 · 계산값</p></div><h2 id="us-inflation">미국 · 물가·실질 탭</h2><p class="tabdesc">10년 금리를 '실질금리'와 '기대인플레이션'으로 나눠 봐요. <a href="us.html#inflation">대시보드에서 보기 →</a></p><div class="item" id="tips10"><h3>10년 실질금리 (TIPS)</h3>
+  <p><span class="k">무엇인가</span>물가연동국채(TIPS) 10년물 금리예요. 물가 상승분을 뺀 '실질' 수익률이에요.</p>
+  <p><span class="k">왜 중요한가</span>성장 기대와 통화정책의 긴축 정도를 보여줘요. 주식·금 같은 자산 가격과도 밀접해요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 실질 자금 조달 비용이 오르는 것, 즉 금융 여건이 긴축적으로 바뀐다는 뜻이에요.</p>
+  <p class="src">출처 · FRED DFII10</p></div><div class="item" id="bei10"><h3>10년 기대인플레이션 (BEI)</h3>
+  <p><span class="k">무엇인가</span>명목 10년 금리에서 TIPS 10년 금리를 뺀 값이에요. 시장이 예상하는 향후 10년 평균 물가 상승률이에요.</p>
+  <p><span class="k">왜 중요한가</span>유가나 관세 같은 물가 충격이 장기금리에 얼마나 반영되는지 보여줘요.</p>
+  <p><span class="k">어떻게 읽나</span>10년 금리가 오른 날 BEI가 주도했다면 '물가 우려', TIPS가 주도했다면 '성장·긴축' 이야기예요.</p>
+  <p class="src">출처 · FRED DGS10 − DFII10</p></div><h2 id="us-risk">미국 · 위험자산 탭</h2><p class="tabdesc">미국 주식과 변동성을 하이일드 스프레드와 함께 봐요. <a href="us.html#risk">대시보드에서 보기 →</a></p><div class="item" id="sp500"><h3>S&P 500</h3>
+  <p><span class="k">무엇인가</span>미국 대형주 500개 종목의 시가총액 가중 주가지수예요.</p>
+  <p><span class="k">왜 중요한가</span>글로벌 위험자산 심리의 기준이에요. 하이일드 스프레드와 함께 보면 위험 회피가 주식과 크레딧 양쪽에서 확인되는지 알 수 있어요.</p>
+  <p><span class="k">어떻게 읽나</span>주가는 오르는데 HY 스프레드가 벌어지면 크레딧이 먼저 경고하는 괴리예요. 변화는 %로 표시해요.</p>
+  <p class="src">출처 · FRED SP500</p></div><div class="item" id="vix"><h3>VIX</h3>
+  <p><span class="k">무엇인가</span>S&P 500 옵션 가격으로 계산한 향후 30일 예상 변동성(연율, %)이에요. '공포지수'라고 불러요.</p>
+  <p><span class="k">왜 중요한가</span>시장의 불안 정도를 가장 빠르게 보여줘요. 급등하면 위험자산 전반에서 돈이 빠져나가는 경우가 많아요.</p>
+  <p><span class="k">어떻게 읽나</span>대략 20 미만 안정, 20~30 경계, 30 이상 공포 구간으로 읽어요. 변화는 포인트(pt)로 표시해요.</p>
+  <p class="src">출처 · FRED VIXCLS</p></div><h2 id="us-korea">미국 · 한미 비교 탭</h2><p class="tabdesc">한국 날짜 기준으로 맞춰서 비교해요. 미국 값은 그 시점에 공표돼 있던 가장 최근 값이에요. FRED는 미국 데이터를 보통 1~2영업일 늦게 공표해서, 해석 페이지에 실제 쓰인 미국 날짜를 함께 적어 둬요. <a href="us.html#korea">대시보드에서 보기 →</a></p><div class="item" id="kr_us10_bp"><h3>한미 10년 금리차 (한 − 미)</h3>
+  <p><span class="k">무엇인가</span>한국 국고 10년에서 미 국채 10년(그 시점의 최근 공표값)을 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>마이너스가 클수록 한국 채권의 금리 매력이 상대적으로 낮아요. 외국인 채권 자금 흐름과 환율에 영향을 줘요.</p>
+  <p><span class="k">어떻게 읽나</span>더 마이너스로 가면 자금 유출·원화 약세 요인, 줄어들면 반대예요.</p>
+  <p class="src">출처 · ECOS 국고 10년 − FRED DGS10</p></div><div class="item" id="bok_rate"><h3>한국은행 기준금리</h3>
+  <p><span class="k">무엇인가</span>한국은행 금융통화위원회가 정하는 정책금리예요.</p>
+  <p><span class="k">왜 중요한가</span>한미 기준금리차를 계산하는 기준이에요.</p>
+  <p><span class="k">어떻게 읽나</span>금통위 날에만 바뀌어요.</p>
+  <p class="src">출처 · ECOS 722Y001</p></div><div class="item" id="rate_gap_bp"><h3>한미 기준금리차 (한 − 미 상단)</h3>
+  <p><span class="k">무엇인가</span>한국은행 기준금리에서 연준 기준금리 상단을 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>마이너스면 한국 정책금리가 더 낮은 '역전' 상태예요. 한국은행이 금리를 내릴 때 환율 부담을 키우는 요인이에요.</p>
+  <p><span class="k">어떻게 읽나</span>역전 폭이 커질수록 원화 약세 압력과 한국은행 인하 여력 제약이 커져요.</p>
+  <p class="src">출처 · ECOS 722Y001 − FRED DFEDTARU</p></div><div class="item" id="hedge_bp"><h3>환헤지 비용 근사 (미 3M − CD 91일)</h3>
+  <p><span class="k">무엇인가</span>미 국채 3개월 금리에서 한국 CD 91일 금리를 뺀 값이에요.</p>
+  <p><span class="k">왜 중요한가</span>보험사 등이 달러 자산에 투자하면서 환위험을 없애려고 외환스왑을 쓸 때, 대략 두 나라 단기 금리차만큼 비용이 들어요. 해외채 투자 매력을 판단하는 핵심 변수예요.</p>
+  <p><span class="k">어떻게 읽나</span>플러스가 클수록 헤지 비용이 커서 '헤지 후 수익률'이 낮아져요. 실제 비용은 스왑시장 수급(베이시스) 때문에 이 근사치와 차이가 있어요.</p>
+  <p class="src">출처 · FRED DGS3MO − ECOS CD 91일</p></div><div class="item" id="usdkrw"><h3>원/달러 환율</h3>
+  <p><span class="k">무엇인가</span>1달러를 사는 데 필요한 원화(매매기준율)예요.</p>
+  <p><span class="k">왜 중요한가</span>외화부채·달러 조달 비용, 수입 물가, 외국인 투자 흐름과 연결돼요.</p>
+  <p><span class="k">어떻게 읽나</span>오르면 원화 약세예요. 금리차가 벌어지는 방향과 같이 움직이는지 함께 봐요.</p>
+  <p class="src">출처 · ECOS 731Y001</p></div>
+  <p class="src" style="margin-top:32px">이 페이지는 개인 학습용 설명이며 투자 권유가 아닙니다.</p>
+</div><script>
+if ("serviceWorker" in navigator) { Promise.resolve().catch(() => {}); }
+let _pwaEvt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); _pwaEvt = e;
+  if (document.getElementById("pwaBtn")) return;
+  const b = document.createElement("button"); b.id = "pwaBtn"; b.textContent = "📱 앱 설치";
+  b.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:99;background:#4dabf7;color:#0b1015;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer";
+  b.onclick = async () => { b.remove(); _pwaEvt.prompt(); _pwaEvt = null; };
+  document.body.appendChild(b);
+});
+</script>
+<script>
+(function(){
+  var de = document.documentElement;
+  /* 테마: 자동 → 라이트 → 다크 */
+  var NEXT = { auto:"light", light:"dark", dark:"auto" };
+  var LABEL = { auto:"🌗 자동", light:"☀️ 라이트", dark:"🌙 다크" };
+  function meta(){ var c = getComputedStyle(de).getPropertyValue("--bg").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
+
+  /* 페이지 목록 (하단 탭 4개 + 더보기) */
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
+  var cur = location.pathname.split("/").pop() || "index.html";
+  var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+
+  /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
+  var bar = document.createElement("div"); bar.id = "appbar";
+  bar.innerHTML = '<span class="brand">NOIS</span><span class="pg">' + (NAMES[cur] || "") + '</span>';
+  var b = document.createElement("button"); b.id = "themeBtn"; b.title = "화면 모드 바꾸기";
+  b.textContent = LABEL[de.getAttribute("data-theme-mode")] || LABEL.auto;
+  b.onclick = function(){
+    var m = NEXT[de.getAttribute("data-theme-mode")] || "light";
+    localStorage.setItem("nois-theme", m);
+    if (window.Chart) { location.reload(); return; }
+    var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+    de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
+  };
+  bar.appendChild(b);
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  /* 하단 탭 + 더보기 */
+  var tb = document.createElement("nav"); tb.id = "tabbar";
+  TABS.forEach(function(t){ tb.insertAdjacentHTML("beforeend",
+    '<a href="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : '') + '><span class="nois-ic">' + t[1] + '</span>' + t[2] + '</a>'); });
+  var inMore = MORE.some(function(m){ return m[0] === cur; });
+  var mb = document.createElement("button"); if (inMore) mb.className = "on";
+  mb.innerHTML = '<span class="nois-ic">☰</span>더보기'; tb.appendChild(mb);
+  var sh = document.createElement("div"); sh.id = "moresheet";
+  sh.innerHTML = MORE.map(function(m){ return '<a href="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join("");
+  mb.onclick = function(e){ e.stopPropagation(); sh.classList.toggle("open"); };
+  document.addEventListener("click", function(e){ if (!sh.contains(e.target)) sh.classList.remove("open"); });
+  document.body.appendChild(sh); document.body.appendChild(tb);
+
+  /* 페이지마다 흩어져 있던 이동 링크 줄은 하단 탭이 대신하므로 숨김 */
+  var w = document.querySelector(".wrap");
+  if (w) {
+    var f = w.firstElementChild;
+    if (f && f.tagName === "DIV" && f.children.length && Array.prototype.every.call(f.children, function(c){ return c.tagName === "A"; })) f.remove();
+    w.querySelectorAll(".back").forEach(function(x){ x.remove(); });
+    w.querySelectorAll(".sub").forEach(function(sub){
+      var links = sub.querySelectorAll('a[href*=".html"]'); if (!links.length) return;
+      links.forEach(function(a){ a.remove(); });
+      sub.innerHTML = sub.innerHTML.replace(/(\s*·\s*)+(<br>\s*)?(\s*·\s*)*$/, "").replace(/(\s*·\s*){2,}/g, " · ").replace(/<br>\s*$/, "");
+    });
+  }
+  meta();
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", function(){
+    if (de.getAttribute("data-theme-mode") === "auto") location.reload();
+  });
+})();
+</script>
+<div id="v2credit">배경 사진: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_(New_York,_USA),_Wall_Street_--_2012_--_6614.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div><div id="v2note">v2 미리보기<a href="../index.html">← 지금 디자인</a></div></body></html>
