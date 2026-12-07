@@ -38,7 +38,7 @@ MANIFEST = {
 }
 
 # 서비스워커: 항상 최신 데이터를 먼저 받고(network-first), 인터넷이 없으면 마지막으로 본 화면을 보여줌
-SW = """const CACHE = "rate-dashboard-v7";
+SW = """const CACHE = "rate-dashboard-v8";
 const CORE = ["./", "./index.html", "./markets.html", "./daily.html", "./us.html", "./us-daily.html", "./guide.html", "./logic.html", "./weekly.html", "./calc.html", "./bond.html", "./manifest.json", "./icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => {
@@ -62,6 +62,7 @@ THEME_HEAD = """<script>
   var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
   document.documentElement.setAttribute("data-theme", t);
   document.documentElement.setAttribute("data-theme-mode", m);
+  if (localStorage.getItem("nois-design") === "ws") document.documentElement.setAttribute("data-design", "ws");
 })();
 </script>
 <style>
@@ -96,7 +97,10 @@ html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=lig
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
 #appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
 #appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+#designBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 10px; font-size:13px; font-weight:700; cursor:pointer; }
+html[data-design=ws] #designBtn { border-color:#d4af37; color:#d4af37; }
+#themeBtn { flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
   border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
 #tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
   border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
@@ -142,6 +146,17 @@ THEME_BODY = """<script>
     var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
     de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
   };
+  /* 디자인: 기본 ↔ 월스트리트(실제 사진 배경) */
+  var d = document.createElement("button"); d.id = "designBtn"; d.title = "디자인 바꾸기 (기본 / 월스트리트)";
+  function dl(){ d.textContent = de.getAttribute("data-design") === "ws" ? "🏛 월가" : "🏛 기본"; }
+  d.onclick = function(){
+    var on = de.getAttribute("data-design") !== "ws";
+    localStorage.setItem("nois-design", on ? "ws" : "basic");
+    if (on) de.setAttribute("data-design", "ws"); else de.removeAttribute("data-design");
+    dl();
+  };
+  dl();
+  bar.appendChild(d);
   bar.appendChild(b);
   document.body.insertBefore(bar, document.body.firstChild);
 

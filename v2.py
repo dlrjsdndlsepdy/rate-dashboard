@@ -16,38 +16,50 @@ import re
 
 MARK = "<!--v2-->"
 
-STYLE = """<!--v2-->
-<style>
-/* ── v2: 월스트리트 배경 ── */
-html { background:#05080d; }
-body { background:transparent !important; }
-body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(bg.jpg) center 30% / cover no-repeat, #0a1220 url(bg.svg) center bottom / cover no-repeat;
+# 월스트리트 디자인 CSS. %R% = 적용 범위(v2 페이지는 html, 본 앱은 html[data-design=ws]), %IMG% = 사진 경로
+WS_TMPL = """
+%R% { background:#05080d; }
+%R% body { background:transparent !important; }
+%R% body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(%IMG%bg.jpg) center 30% / cover no-repeat, #0a1220 url(%IMG%bg.svg) center bottom / cover no-repeat;
   filter:saturate(.75) blur(1.5px); transform:scale(1.03); }
-body::after { content:""; position:fixed; inset:0; z-index:-1;
+%R% body::after { content:""; position:fixed; inset:0; z-index:-1;
   background:linear-gradient(180deg, rgba(5,8,13,.55) 0%, rgba(5,8,13,.68) 40%, rgba(5,8,13,.80) 100%); }
-html[data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
-:root, html[data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
-html[data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
-.card, .panel, .item, details.guide, #tabbar, #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
-#appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
-html[data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
-#appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
-html[data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+%R%[data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
+%R%, %R%[data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
+%R%[data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
+%R% .card, %R% .panel, %R% .item, %R% details.guide, %R% #tabbar, %R% #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
+%R% #appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
+%R%[data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
+%R% #appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
+%R%[data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+%R% .wrap > h1, %R% .wrap > .sub, %R% .wrap > h2, %R% .lead, %R% .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
+%R%[data-theme=light] .wrap > h1, %R%[data-theme=light] .wrap > .sub, %R%[data-theme=light] .wrap > h2, %R%[data-theme=light] .lead, %R%[data-theme=light] .desc { text-shadow:none; }
+%R% h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
+%R% .tabs button.on, %R% #btabs button.on { border-bottom-color:#d4af37 !important; }
+%R% .ranges button.on, %R% .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
+%R% #tabbar .on { color:#d4af37 !important; }
+%R%[data-theme=light] #tabbar .on { color:#9a7b1c !important; }
+#v2credit { display:none; text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
+%R% #v2credit { display:block; }
+#v2credit a { color:inherit; }
+"""
+
+
+def ws_css(root: str, img: str) -> str:
+    return WS_TMPL.replace("%R%", root).replace("%IMG%", img)
+
+
+STYLE = ("<!--v2-->\n<style>\n/* ── v2: 월스트리트 배경 ── */" + ws_css("html", "") + """
 #appbar .brand::after { content:" v2"; font-family:inherit; font-size:11px; letter-spacing:0; opacity:.7; }
-.wrap > h1, .wrap > .sub, .wrap > h2, .lead, .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
-html[data-theme=light] .wrap > h1, html[data-theme=light] .wrap > .sub, html[data-theme=light] .wrap > h2, html[data-theme=light] .lead, html[data-theme=light] .desc { text-shadow:none; }
-h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
-.tabs button.on, #btabs button.on { border-bottom-color:#d4af37 !important; }
-.ranges button.on, .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
-#tabbar .on { color:#d4af37 !important; }
-html[data-theme=light] #tabbar .on { color:#9a7b1c !important; }
 #v2note { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(66px + env(safe-area-inset-bottom)); z-index:60;
   background:rgba(212,175,55,.95); color:#111; font-size:12px; font-weight:700; border-radius:999px; padding:4px 12px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.3); }
 #v2note a { color:#111; text-decoration:underline; margin-left:6px; }
-#v2credit { text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
-#v2credit a { color:inherit; }
 </style>
-"""
+""")
+
+# 본 앱 페이지용: 상단 🏛 버튼으로 '월스트리트' 디자인을 켜면(html[data-design=ws]) 적용
+MAIN_MARK = "<!--ws-->"
+MAIN_STYLE = MAIN_MARK + "\n<style>\n/* ── 월스트리트 디자인 (🏛 버튼) ── */" + ws_css("html[data-design=ws]", "v2/") + "</style>\n"
 
 PHOTO_URL = ("https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/"
              "New_York_City_%28New_York%2C_USA%29%2C_Wall_Street_--_2012_--_6614.jpg/"
@@ -55,9 +67,9 @@ PHOTO_URL = ("https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/"
 PHOTO_PAGE = ("https://commons.wikimedia.org/wiki/"
               "File:New_York_City_(New_York,_USA),_Wall_Street_--_2012_--_6614.jpg")
 
-NOTE = ("""<div id="v2credit">배경 사진: <a href="%s" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / """
-        """<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div>"""
-        """<div id="v2note">v2 미리보기<a href="../index.html">← 지금 디자인</a></div>""") % PHOTO_PAGE
+CREDIT = ("""<div id="v2credit">배경 사진: <a href="%s" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / """
+        """<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div>""") % PHOTO_PAGE
+NOTE = CREDIT + """<div id="v2note">v2 미리보기<a href="../index.html">← 지금 디자인</a></div>"""
 
 
 def _photo(path: str):
@@ -170,6 +182,8 @@ def build(docs: str):
             html = f.read()
         if "rv-demo" in p:
             continue
+        if MAIN_MARK in html:                       # 본 앱용 블록은 v2 복사본에서 빼기
+            html = html.replace(MAIN_STYLE, "").replace(CREDIT, "")
         html = html.replace('href="manifest.json"', 'href="../manifest.json"')
         html = re.sub(r'(href|src)="icon-(\d+)\.png"', r'\1="../icon-\2.png"', html)
         html = html.replace('navigator.serviceWorker.register("sw.js")', 'Promise.resolve()')
@@ -180,6 +194,18 @@ def build(docs: str):
         with open(os.path.join(v2, os.path.basename(p)), "w", encoding="utf-8") as f:
             f.write(html)
         n += 1
+    for p in glob.glob(os.path.join(docs, "*.html")):   # 본 앱 페이지에도 월스트리트 디자인(버튼으로 켜고 끔)
+        if "rv-demo" in p:
+            continue
+        with open(p, encoding="utf-8") as f:
+            html = f.read()
+        if MAIN_MARK in html:
+            continue
+        html = html.replace("</head>", MAIN_STYLE + "</head>", 1)
+        i = html.rfind("</body>")
+        html = html[:i] + CREDIT + html[i:] if i >= 0 else html + CREDIT
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(html)
     print(f"디자인 v2 미리보기: docs/v2/ ({n}개 페이지)")
 
 
