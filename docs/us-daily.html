@@ -30,6 +30,7 @@
   var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
   document.documentElement.setAttribute("data-theme", t);
   document.documentElement.setAttribute("data-theme-mode", m);
+  if (localStorage.getItem("nois-design") === "ws") document.documentElement.setAttribute("data-design", "ws");
 })();
 </script>
 <style>
@@ -64,7 +65,10 @@ html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=lig
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
 #appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
 #appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+#designBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 10px; font-size:13px; font-weight:700; cursor:pointer; }
+html[data-design=ws] #designBtn { border-color:#d4af37; color:#d4af37; }
+#themeBtn { flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
   border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
 #tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
   border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
@@ -79,11 +83,39 @@ html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=lig
 #moresheet a.on { color:var(--accent); font-weight:700; }
 #pwaBtn { bottom:calc(72px + env(safe-area-inset-bottom)) !important; }
 </style>
+<!--ws-->
+<style>
+/* ── 월스트리트 디자인 (🏛 버튼) ── */
+html[data-design=ws] { background:#05080d; }
+html[data-design=ws] body { background:transparent !important; }
+html[data-design=ws] body::before { content:""; position:fixed; inset:0; z-index:-2; background:url(v2/bg.jpg) center 30% / cover no-repeat, #0a1220 url(v2/bg.svg) center bottom / cover no-repeat;
+  filter:saturate(.75) blur(1.5px); transform:scale(1.03); }
+html[data-design=ws] body::after { content:""; position:fixed; inset:0; z-index:-1;
+  background:linear-gradient(180deg, rgba(5,8,13,.55) 0%, rgba(5,8,13,.68) 40%, rgba(5,8,13,.80) 100%); }
+html[data-design=ws][data-theme=light] body::after { background:linear-gradient(180deg, rgba(244,246,249,.78) 0%, rgba(244,246,249,.85) 40%, rgba(244,246,249,.90) 100%); }
+html[data-design=ws], html[data-design=ws][data-theme=dark] { --card:rgba(14,20,30,.80) !important; --line:rgba(255,255,255,.10) !important; --accent:#d4af37 !important; }
+html[data-design=ws][data-theme=light] { --card:rgba(255,255,255,.88) !important; --line:rgba(16,24,40,.10) !important; --accent:#9a7b1c !important; }
+html[data-design=ws] .card, html[data-design=ws] .panel, html[data-design=ws] .item, html[data-design=ws] details.guide, html[data-design=ws] #tabbar, html[data-design=ws] #moresheet { backdrop-filter:blur(10px) saturate(1.2); -webkit-backdrop-filter:blur(10px) saturate(1.2); }
+html[data-design=ws] #appbar { background:rgba(5,8,13,.55) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom-color:rgba(212,175,55,.35) !important; }
+html[data-design=ws][data-theme=light] #appbar { background:rgba(255,255,255,.70) !important; }
+html[data-design=ws] #appbar .brand { font-family:Georgia,"Times New Roman",serif; letter-spacing:2px; color:#d4af37 !important; }
+html[data-design=ws][data-theme=light] #appbar .brand { color:#9a7b1c !important; }
+html[data-design=ws] .wrap > h1, html[data-design=ws] .wrap > .sub, html[data-design=ws] .wrap > h2, html[data-design=ws] .lead, html[data-design=ws] .desc { text-shadow:0 1px 3px rgba(0,0,0,.6); }
+html[data-design=ws][data-theme=light] .wrap > h1, html[data-design=ws][data-theme=light] .wrap > .sub, html[data-design=ws][data-theme=light] .wrap > h2, html[data-design=ws][data-theme=light] .lead, html[data-design=ws][data-theme=light] .desc { text-shadow:none; }
+html[data-design=ws] h1 { font-family:Georgia,"Times New Roman","Apple SD Gothic Neo",serif; letter-spacing:.2px; }
+html[data-design=ws] .tabs button.on, html[data-design=ws] #btabs button.on { border-bottom-color:#d4af37 !important; }
+html[data-design=ws] .ranges button.on, html[data-design=ws] .subtabs button.on { background:#d4af37 !important; border-color:#d4af37 !important; color:#111 !important; }
+html[data-design=ws] #tabbar .on { color:#d4af37 !important; }
+html[data-design=ws][data-theme=light] #tabbar .on { color:#9a7b1c !important; }
+#v2credit { display:none; text-align:center; font-size:10px; opacity:.6; padding:8px 12px calc(110px + env(safe-area-inset-bottom)); }
+html[data-design=ws] #v2credit { display:block; }
+#v2credit a { color:inherit; }
+</style>
 </head>
 <body><div class="wrap">
   <div><a href="us.html">← 🇺🇸 미국 대시보드</a> · <a href="daily.html">🧭 한국 오늘의 해석</a> · <a href="guide.html#us">📘 지표 가이드</a></div>
   <h1>🧭 미국 오늘의 해석</h1>
-  <div class="sub">미국 기준일 <b>2026-12-03</b> · 한미 비교 기준일 <b>2026-12-07</b> · 페이지 생성 2026-12-07 20:13 KST</div>
+  <div class="sub">미국 기준일 <b>2026-12-03</b> · 한미 비교 기준일 <b>2026-12-07</b> · 페이지 생성 2026-12-07 20:21 KST</div>
   <h2 style="margin-top:8px">🇺🇸 미국 시장</h2>
   <div class="card"><div class="muted">커브 국면 (2년·10년)</div><div class="regime">보합</div><div>2년·10년 모두 1bp 미만 변동.</div><div class="muted" style="margin-top:4px">최근 5영업일 기준: 베어 플래트닝 (U3)</div><ul><li>미 국채 2년 4.86% (±0.0bp), 10년 5.08% (+1.0bp), 2s10s 22.0bp (+1.0bp)</li></ul><div class="mc"><div style="position:relative;height:190px"><canvas id="mc1" data-frame="US" data-cols="ust2,ust10,s2s10_bp" data-labels="미 국채 2년|미 국채 10년|2s10s (10Y−2Y)" data-units="%,%,bp"></canvas></div><div class="mccap">미 국채 2년 오늘 4.86% · 60영업일 전 4.39% · 1년 평균 4.05% / 미 국채 10년 오늘 5.08% · 60영업일 전 4.80% · 1년 평균 4.52% / 2s10s (10Y−2Y) 오늘 22.0bp · 60영업일 전 41.0bp · 1년 평균 47.6bp</div></div><div class="muted" style="margin-top:12px">해석 신호</div><ul><li><span class="tag">U7</span>2년 금리가 기준금리 중간값보다 98bp 높음 → 추가 인상 또는 인하 지연을 반영하는 수준<div class="mc"><div style="position:relative;height:170px"><canvas id="mc2" data-frame="US" data-cols="policy_gap_bp" data-labels="정책 기대 갭 (2Y−기준금리)" data-units="bp"></canvas></div><div class="mccap">정책 기대 갭 (2Y−기준금리) 오늘 98.5bp · 60영업일 전 76.5bp · 1년 평균 35.5bp</div></div></li></ul><div class="muted" style="margin-top:12px">주목할 수치</div><ul><li>▲ 1년 고점권: 미 국채 3개월 4.340%(97), 미 국채 2년 4.860%(97), 미 국채 10년 5.080%(91), 미 국채 30년 5.420%(91), SOFR 3.930%(90), 10년 실질금리(TIPS) 2.950%(100), 정책 기대 갭 (2Y−기준금리) 98.5bp(96), 투자등급(IG) 스프레드 93.0bp(93), 하이일드(HY) 스프레드 348.0bp(96), HY − IG 255.0bp(97)</li><li>▼ 1년 저점권: 10년 기대인플레이션(BEI) 2.130%(1), 2s10s (10Y−2Y) 22.0bp(1), 30Y−10Y 34.0bp(8)</li></ul></div>
   <h2>🇰🇷🇺🇸 한미 연결</h2>
@@ -161,6 +193,17 @@ window.addEventListener("beforeinstallprompt", e => {
     var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
     de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
   };
+  /* 디자인: 기본 ↔ 월스트리트(실제 사진 배경) */
+  var d = document.createElement("button"); d.id = "designBtn"; d.title = "디자인 바꾸기 (기본 / 월스트리트)";
+  function dl(){ d.textContent = de.getAttribute("data-design") === "ws" ? "🏛 월가" : "🏛 기본"; }
+  d.onclick = function(){
+    var on = de.getAttribute("data-design") !== "ws";
+    localStorage.setItem("nois-design", on ? "ws" : "basic");
+    if (on) de.setAttribute("data-design", "ws"); else de.removeAttribute("data-design");
+    dl();
+  };
+  dl();
+  bar.appendChild(d);
   bar.appendChild(b);
   document.body.insertBefore(bar, document.body.firstChild);
 
@@ -195,4 +238,4 @@ window.addEventListener("beforeinstallprompt", e => {
   });
 })();
 </script>
-</body></html>
+<div id="v2credit">배경 사진: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_(New_York,_USA),_Wall_Street_--_2012_--_6614.jpg" target="_blank" rel="noopener">Dietmar Rabich</a> / Wikimedia Commons / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> (흐림·어둡게 처리)</div></body></html>
