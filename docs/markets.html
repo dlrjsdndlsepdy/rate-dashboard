@@ -100,7 +100,7 @@ html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=lig
 </head>
 <body><div class="wrap">
   <h1>📈 증시 한눈에</h1>
-  <div class="sub">주가지수 · 외국인 수급 · 환율·달러 · 유가·변동성 · 페이지 생성 2026-12-07 18:47 KST<br>
+  <div class="sub">주가지수 · 외국인 수급 · 환율·달러 · 유가·변동성 · 페이지 생성 2026-12-07 19:31 KST<br>
     <a href="index.html">🇰🇷 한국 대시보드</a> · <a href="us.html">🇺🇸 미국 대시보드</a> · <a href="daily.html">🧭 오늘의 해석</a></div>
   <div class="summary"><span>🇰🇷 코스피 <span class="down">▼ 5.01%</span></span><span>🇰🇷 코스닥 <span class="down">▼ 5.92%</span></span><span>🇺🇸 나스닥 <span class="down">▼ 2.37%</span></span><span>🇺🇸 S&P 500 <span class="up">▲ 0.06%</span></span><span>🇯🇵 니케이 225 <span class="down">▼ 2.70%</span></span><span>💱 원/달러 1,317.3 <span class="down">▼ 3.7</span></span></div>
   <div class="ranges" id="ranges"><button data-d="66" class="on">3개월</button><button data-d="130">6개월</button><button data-d="260">1년</button></div>
@@ -242,11 +242,11 @@ window.addEventListener("beforeinstallprompt", e => {
     document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
 
   /* 페이지 목록 (하단 탭 4개 + 더보기) */
-  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
   var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
   var cur = location.pathname.split("/").pop() || "index.html";
   var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
-    "weekly.html":"주간 요약","calc.html":"캐리 계산기","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
 
   /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
   var bar = document.createElement("div"); bar.id = "appbar";

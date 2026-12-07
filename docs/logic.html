@@ -84,7 +84,7 @@ html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=lig
 <body><div class="wrap">
   <div><a href="daily.html#inst">← 🧭 오늘의 해석 (기관별 브리핑)</a> · <a href="index.html">대시보드</a> · <a href="guide.html">📘 지표 가이드</a></div>
   <h1>🧩 해석 로직</h1>
-  <div class="sub">금융기관별 브리핑 카드가 어떤 기준으로 점수를 매기고 해석하는지 정리한 페이지예요. 실제 계산 코드와 같은 설정값으로 자동 생성돼요. · 갱신 2026-12-07 18:47 KST</div>
+  <div class="sub">금융기관별 브리핑 카드가 어떤 기준으로 점수를 매기고 해석하는지 정리한 페이지예요. 실제 계산 코드와 같은 설정값으로 자동 생성돼요. · 갱신 2026-12-07 19:31 KST</div>
 
   <h2>1. 공통 구조</h2>
   <div class="card"><ol>
@@ -140,11 +140,11 @@ window.addEventListener("beforeinstallprompt", e => {
     document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
 
   /* 페이지 목록 (하단 탭 4개 + 더보기) */
-  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
   var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
   var cur = location.pathname.split("/").pop() || "index.html";
   var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
-    "weekly.html":"주간 요약","calc.html":"캐리 계산기","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
 
   /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
   var bar = document.createElement("div"); bar.id = "appbar";
