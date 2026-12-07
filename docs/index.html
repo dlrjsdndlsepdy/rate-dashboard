@@ -18,6 +18,12 @@
   .tabs button { background:none; border:none; color:var(--muted); font-size:15px; padding:10px 16px;
                  cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
   .tabs button.on { color:var(--fg); border-bottom-color:var(--accent); font-weight:700; }
+  .subtabs { display:none; gap:6px; margin:-4px 0 14px; flex-wrap:wrap; align-items:center; }
+  .subtabs.show { display:flex; }
+  .subtabs button { background:var(--card); color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:6px 14px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .subtabs button.on { background:var(--accent); border-color:var(--accent); color:#0b1015; font-weight:700; }
+  html[data-theme=light] .subtabs button.on { color:#fff; }
+  .subtabs a { font-size:12.5px; margin-left:auto; color:var(--accent); text-decoration:none; }
   .desc { color:var(--muted); font-size:13px; margin:0 0 14px; line-height:1.6; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
@@ -107,9 +113,10 @@ html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=lig
 <body>
 <div class="wrap">
   <h1>금리 · 스프레드 대시보드</h1>
-  <div class="sub">최신 데이터 <b id="asof"></b> · 페이지 생성 2026-12-07 19:31 KST · <a href="daily.html">🧭 오늘의 해석</a> · <a href="guide.html">📘 지표 가이드</a> · <a href="us.html">🇺🇸 미국</a> · <a href="markets.html">📈 증시</a> · <a href="weekly.html">🗓️ 주간</a> · <a href="calc.html">🧮 계산기</a></div>
+  <div class="sub">최신 데이터 <b id="asof"></b> · 페이지 생성 2026-12-07 19:43 KST · <a href="daily.html">🧭 오늘의 해석</a> · <a href="guide.html">📘 지표 가이드</a> · <a href="us.html">🇺🇸 미국</a> · <a href="markets.html">📈 증시</a> · <a href="weekly.html">🗓️ 주간</a> · <a href="calc.html">🧮 계산기</a></div>
 
   <div class="tabs" id="tabs"></div>
+  <div class="subtabs" id="subtabs"></div>
   <p class="desc" id="desc"></p>
   <div class="cards" id="cards"></div>
 
@@ -169,7 +176,7 @@ const TABS = [
            ["ktb5","국고채 5년","%"],["ktb20","국고채 20년","%"]],
     c1:["국고채 커브 (%)", [["ktb1","1년"],["ktb2","2년"],["ktb3","3년"],["ktb5","5년"],["ktb10","10년"],["ktb20","20년"],["ktb30","30년"]]],
     c2:["기준금리 vs 통안증권 (%)", [["bok_rate","기준금리"],["msb1","통안 1년"],["msb2","통안 2년"]]] },
-  { id:"capital", name:"캐피탈",
+  { id:"capital", group:"inst", name:"캐피탈",
     desc:"여전채 만기별(1·3·5년) 조달금리, 등급 간 격차(대형 AA급 vs 중소형 A급), 은행 대비 조달 격차, 단기 조달시장(CP) 온도.",
     cards:[["yeojeon_aa_1y","여전채 AA− 1년","%"],["yeojeon_aa","여전채 AA− 3년","%"],["yeojeon_aa_5y","여전채 AA− 5년","%"],
            ["yeojeon_a_plus","여전채 A+ 3년","%"],
@@ -178,19 +185,19 @@ const TABS = [
            ["cp91","CP 91일","%"],["cp_cd_spread_bp","CP − CD 스프레드","bp"]],
     c1:["여전채 만기별 · 단기 조달금리 (%)", [["yeojeon_aa_1y","여전채 AA− 1년"],["yeojeon_aa","여전채 AA− 3년"],["yeojeon_aa_5y","여전채 AA− 5년"],["yeojeon_a_plus","여전채 A+ 3년"],["cp91","CP 91일"]]],
     c2:["캐피탈 스프레드 (bp)", [["yeojeon_spread_bp","여전채 AA− − 국고 3년"],["yeojeon_grade_bp","A+ − AA−"],["yeojeon_bank_bp","여전채 − 은행채"],["yeojeon_term_bp","5Y − 1Y"],["cp_cd_spread_bp","CP − CD"]]] },
-  { id:"credit", name:"기업금융",
+  { id:"credit", group:"inst", name:"기업금융",
     desc:"캐피탈 기업금융의 실제 고객층인 중견·중소기업(A~BBB급) 조달금리. 등급 간 격차가 벌어지면 하위 등급 기업의 시장 조달이 어려워지고, 여신·사모 크레딧의 역할이 커져요.",
     cards:[["corp_aa_mp","회사채 AA− 3년 (민평)","%"],["corp_a_minus","회사채 A− 3년","%"],["corp_bbb_plus","회사채 BBB+ 3년","%"],
            ["corp_a_spread_bp","A− 크레딧 스프레드 (vs 국고)","bp"],["corp_grade_a_bp","등급 스프레드 (A− − AA−)","bp"],["corp_grade_bbb_bp","등급 스프레드 (BBB+ − AA−)","bp"]],
     c1:["등급별 회사채 3년 (%)", [["ktb3_mp","국고 3년 (민평)"],["corp_aa_mp","AA−"],["corp_a_minus","A−"],["corp_bbb_plus","BBB+"]]],
     c2:["등급 간 스프레드 (bp)", [["corp_grade_a_bp","A− − AA−"],["corp_grade_bbb_bp","BBB+ − AA−"],["corp_a_spread_bp","A− − 국고 3년"]]] },
-  { id:"insurance", name:"보험",
+  { id:"insurance", group:"inst", name:"보험",
     desc:"보험사 ALM·K-ICS의 핵심인 초장기 구간. 10-30 스프레드가 낮거나 역전이면 초장기채 수요가 강하다는 신호예요.",
     cards:[["ktb10","국고채 10년","%"],["ktb20","국고채 20년","%"],["ktb30","국고채 30년","%"],["ultra_spread_bp","초장기 스프레드 (30Y−10Y)","bp"],
            ["term_spread_bp","장단기 스프레드 (10Y−3Y)","bp"]],
     c1:["장기 · 초장기 국고채 (%)", [["ktb3","국고 3년"],["ktb5","국고 5년"],["ktb10","국고 10년"],["ktb20","국고 20년"],["ktb30","국고 30년"]]],
     c2:["커브 기울기 (bp)", [["ultra_spread_bp","30Y − 10Y"],["term_spread_bp","10Y − 3Y"]]] },
-  { id:"bank", name:"은행",
+  { id:"bank", group:"inst", name:"은행",
     desc:"은행의 시장 조달금리(은행채 AAA), 대출 기준금리인 CD, 그리고 단기 자금시장 스트레스(CP−CD).",
     cards:[["bank_aaa_1y","은행채 AAA 1년","%"],["bank_aaa","은행채 AAA 3년","%"],["bank_spread_bp","은행채 AAA 스프레드 (vs 국고 3년)","bp"],
            ["cd91","CD 91일","%"],["cp91","CP 91일","%"],["cp_cd_spread_bp","CP − CD 스프레드","bp"]],
@@ -254,26 +261,40 @@ function fill(chart, series){
   chart.options.scales.y1 = { position:"right", display: series.some(x => x[2] === "right"), grid:{ drawOnChartArea:false } };
   chart.update();
 }
+// 캐피탈·기업금융·보험·은행은 상단 "기관" 탭 하나로 묶고, 그 안에서 하위 탭으로 고름
+const INST = TABS.filter(t => t.group === "inst");
+let lastInst = INST[0];
 function render(){
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === cur.id));
+  if (cur.group === "inst") lastInst = cur;
+  const topId = cur.group === "inst" ? "inst" : cur.id;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.id === topId));
+  const sub = document.getElementById("subtabs");
+  sub.classList.toggle("show", cur.group === "inst");
+  sub.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.id === cur.id));
   document.getElementById("desc").innerHTML = cur.desc + ` <a href="guide.html#${cur.id}">지표 설명 보기 →</a>`;
   document.getElementById("t1").textContent = cur.c1[0];
   document.getElementById("t2").textContent = cur.c2[0];
   renderCards(); fill(ch1, cur.c1[1]); fill(ch2, cur.c2[1]);
 }
 
-const tabsEl = document.getElementById("tabs");
+const tabsEl = document.getElementById("tabs"), subEl = document.getElementById("subtabs");
+const go = t => { cur = t; history.replaceState(null, "", "#" + t.id); render(); };
 for (const t of TABS){
-  const b = document.createElement("button"); b.textContent = t.name; b.dataset.id = t.id;
-  b.onclick = () => { cur = t; history.replaceState(null, "", "#" + t.id); render(); };
-  tabsEl.appendChild(b);
+  if (t.group === "inst"){
+    const sb = document.createElement("button"); sb.textContent = t.name; sb.dataset.id = t.id; sb.onclick = () => go(t); subEl.appendChild(sb);
+    if (t !== INST[0]) continue;
+    const b = document.createElement("button"); b.textContent = "기관"; b.dataset.id = "inst"; b.onclick = () => go(lastInst); tabsEl.appendChild(b);
+    continue;
+  }
+  const b = document.createElement("button"); b.textContent = t.name; b.dataset.id = t.id; b.onclick = () => go(t); tabsEl.appendChild(b);
 }
+subEl.insertAdjacentHTML("beforeend", '<a href="daily.html#inst">기관별 신호등 →</a>');
 document.querySelectorAll("#ranges button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#ranges button").forEach(x => x.classList.remove("on"));
   b.classList.add("on"); range = +b.dataset.d; render();
 });
 document.getElementById("evt").onchange = e => { showEv = e.target.checked; render(); };
-cur = TABS.find(t => "#" + t.id === location.hash) || TABS[0];
+cur = TABS.find(t => "#" + t.id === location.hash) || (location.hash === "#inst" ? INST[0] : TABS[0]);
 render();
 </script>
 <script>
