@@ -1,4 +1,4 @@
-const CACHE = "rate-dashboard-v4";
+const CACHE = "rate-dashboard-v6";
 const CORE = ["./", "./index.html", "./markets.html", "./daily.html", "./us.html", "./us-daily.html", "./guide.html", "./logic.html", "./weekly.html", "./calc.html", "./manifest.json", "./icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => {

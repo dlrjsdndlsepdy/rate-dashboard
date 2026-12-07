@@ -48,11 +48,66 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NOIS">
+<script>
+(function(){
+  var m = localStorage.getItem("nois-theme") || "auto";
+  var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+  document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute("data-theme-mode", m);
+})();
+</script>
+<style>
+html[data-theme=light] { color-scheme:light; --bg:#f4f6f9; --card:#ffffff; --line:#dbe0e6; --fg:#1a1f26; --muted:#5c6773;
+  --accent:#1c7ed6; --up:#e03131; --down:#1c7ed6; --warn:#e67700; --pos:#2b8a3e; --neg:#e03131; --box:#eef1f5; }
+html[data-theme=dark] { color-scheme:dark; }
+html[data-theme=light] .k, html[data-theme=light] .cm, html[data-theme=light] .cp, html[data-theme=light] .mc { background:var(--box) !important; }
+html[data-theme=light] select, html[data-theme=light] input { background:#fff !important; }
+html[data-theme=light] .pos, html[data-theme=light] td.g, html[data-theme=light] .chip.p { color:var(--pos) !important; }
+html[data-theme=light] .neg, html[data-theme=light] td.r, html[data-theme=light] .chip.n { color:var(--neg) !important; }
+html[data-theme=light] .chip.p { border-color:#8ce99a !important; } html[data-theme=light] .chip.n { border-color:#ffa8a8 !important; }
+html[data-theme=light] .up { color:var(--up) !important; } html[data-theme=light] .down { color:var(--down) !important; }
+html[data-theme=light] dl.basics dd, html[data-theme=light] td.why { color:#3d4652 !important; }
+html[data-theme=light] .ranges button.on, html[data-theme=light] .tag, html[data-theme=light] #pwaBtn { color:#fff !important; }
+html[data-theme=light] [style*="color:#ffd43b"] { color:#e67700 !important; }
+html[data-theme=light] [style*="color:#63e6be"] { color:#0ca678 !important; }
+html[data-theme=light] [style*="color:#da77f2"] { color:#ae3ec9 !important; }
+html[data-theme=light] button[style*="#1f2731"] { background:var(--box) !important; color:var(--fg) !important; border-color:var(--line) !important; }
+/* ── 공통 앱 화면: 상단 바 · 하단 탭 · 읽기 쉬운 기본 스타일 ── */
+body { font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+.wrap { padding-top:12px !important; }
+h1 { font-size:22px !important; letter-spacing:-0.3px; margin:10px 0 4px !important; }
+h2 { font-size:17px !important; letter-spacing:-0.2px; margin-top:28px !important; }
+.sub { font-size:12.5px !important; color:var(--muted); }
+.card, .panel, .item { border-radius:14px !important; }
+html[data-theme=light] .card, html[data-theme=light] .panel, html[data-theme=light] .item { box-shadow:0 1px 3px rgba(16,24,40,.06); }
+.tabs { flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs button { white-space:nowrap; padding:10px 12px !important; }
+.ranges { flex-wrap:wrap; }
+#appbar { position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; background:var(--bg); border-bottom:1px solid var(--line); }
+#appbar .brand { font-weight:800; font-size:17px; letter-spacing:.5px; color:var(--fg); }
+#appbar .pg { color:var(--muted); font-size:13px; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#themeBtn { margin-left:auto; flex:none; background:var(--card); color:var(--fg); border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+#tabbar { position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; background:var(--card);
+  border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+#tabbar a, #tabbar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 0 7px;
+  color:var(--muted); font-size:11px; font-weight:600; background:none; border:none; cursor:pointer; text-decoration:none; font-family:inherit; margin:0; border-radius:0; box-shadow:none; line-height:1.3; }
+#tabbar .nois-ic { font-size:19px; line-height:1.2; }
+#tabbar .on { color:var(--accent); }
+#moresheet { position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); z-index:49; display:none;
+  background:var(--card); border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(0,0,0,.18); padding:6px 0; }
+#moresheet.open { display:block; }
+#moresheet a { display:block; padding:12px 20px; color:var(--fg); font-size:15px; text-decoration:none; }
+#moresheet a.on { color:var(--accent); font-weight:700; }
+#pwaBtn { bottom:calc(72px + env(safe-area-inset-bottom)) !important; }
+</style>
 </head>
 <body>
 <div class="wrap">
   <h1>금리 · 스프레드 대시보드</h1>
-  <div class="sub">최신 데이터 <b id="asof"></b> · 페이지 생성 2026-12-07 17:25 KST · <a href="daily.html">🧭 오늘의 해석</a> · <a href="guide.html">📘 지표 가이드</a> · <a href="us.html">🇺🇸 미국</a> · <a href="markets.html">📈 증시</a> · <a href="weekly.html">🗓️ 주간</a> · <a href="calc.html">🧮 계산기</a></div>
+  <div class="sub">최신 데이터 <b id="asof"></b> · 페이지 생성 2026-12-07 18:19 KST · <a href="daily.html">🧭 오늘의 해석</a> · <a href="guide.html">📘 지표 가이드</a> · <a href="us.html">🇺🇸 미국</a> · <a href="markets.html">📈 증시</a> · <a href="weekly.html">🗓️ 주간</a> · <a href="calc.html">🧮 계산기</a></div>
 
   <div class="tabs" id="tabs"></div>
   <p class="desc" id="desc"></p>
@@ -156,8 +211,8 @@ function pctRank(arr, n=260){
 }
 
 document.getElementById("asof").textContent = D.date.at(-1);
-Chart.defaults.color = "#8b95a3";
-Chart.defaults.borderColor = "#2a323d";
+Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
 function mk(id){
   return new Chart(document.getElementById(id), {
     type:"line", data:{labels:[], datasets:[]},
@@ -232,6 +287,68 @@ window.addEventListener("beforeinstallprompt", e => {
   b.onclick = async () => { b.remove(); _pwaEvt.prompt(); _pwaEvt = null; };
   document.body.appendChild(b);
 });
+</script>
+<script>
+(function(){
+  var de = document.documentElement;
+  /* 테마: 자동 → 라이트 → 다크 */
+  var NEXT = { auto:"light", light:"dark", dark:"auto" };
+  var LABEL = { auto:"🌗 자동", light:"☀️ 라이트", dark:"🌙 다크" };
+  function meta(){ var c = getComputedStyle(de).getPropertyValue("--bg").trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
+
+  /* 페이지 목록 (하단 탭 4개 + 더보기) */
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
+  var cur = location.pathname.split("/").pop() || "index.html";
+  var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+
+  /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
+  var bar = document.createElement("div"); bar.id = "appbar";
+  bar.innerHTML = '<span class="brand">NOIS</span><span class="pg">' + (NAMES[cur] || "") + '</span>';
+  var b = document.createElement("button"); b.id = "themeBtn"; b.title = "화면 모드 바꾸기";
+  b.textContent = LABEL[de.getAttribute("data-theme-mode")] || LABEL.auto;
+  b.onclick = function(){
+    var m = NEXT[de.getAttribute("data-theme-mode")] || "light";
+    localStorage.setItem("nois-theme", m);
+    if (window.Chart) { location.reload(); return; }
+    var t = m === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : m;
+    de.setAttribute("data-theme", t); de.setAttribute("data-theme-mode", m); b.textContent = LABEL[m]; meta();
+  };
+  bar.appendChild(b);
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  /* 하단 탭 + 더보기 */
+  var tb = document.createElement("nav"); tb.id = "tabbar";
+  TABS.forEach(function(t){ tb.insertAdjacentHTML("beforeend",
+    '<a href="' + t[0] + '"' + (t[0] === cur ? ' class="on"' : '') + '><span class="nois-ic">' + t[1] + '</span>' + t[2] + '</a>'); });
+  var inMore = MORE.some(function(m){ return m[0] === cur; });
+  var mb = document.createElement("button"); if (inMore) mb.className = "on";
+  mb.innerHTML = '<span class="nois-ic">☰</span>더보기'; tb.appendChild(mb);
+  var sh = document.createElement("div"); sh.id = "moresheet";
+  sh.innerHTML = MORE.map(function(m){ return '<a href="' + m[0] + '"' + (m[0] === cur ? ' class="on"' : '') + '>' + m[1] + '</a>'; }).join("");
+  mb.onclick = function(e){ e.stopPropagation(); sh.classList.toggle("open"); };
+  document.addEventListener("click", function(e){ if (!sh.contains(e.target)) sh.classList.remove("open"); });
+  document.body.appendChild(sh); document.body.appendChild(tb);
+
+  /* 페이지마다 흩어져 있던 이동 링크 줄은 하단 탭이 대신하므로 숨김 */
+  var w = document.querySelector(".wrap");
+  if (w) {
+    var f = w.firstElementChild;
+    if (f && f.tagName === "DIV" && f.children.length && Array.prototype.every.call(f.children, function(c){ return c.tagName === "A"; })) f.remove();
+    w.querySelectorAll(".back").forEach(function(x){ x.remove(); });
+    w.querySelectorAll(".sub").forEach(function(sub){
+      var links = sub.querySelectorAll('a[href*=".html"]'); if (!links.length) return;
+      links.forEach(function(a){ a.remove(); });
+      sub.innerHTML = sub.innerHTML.replace(/(\s*·\s*)+(<br>\s*)?(\s*·\s*)*$/, "").replace(/(\s*·\s*){2,}/g, " · ").replace(/<br>\s*$/, "");
+    });
+  }
+  meta();
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", function(){
+    if (de.getAttribute("data-theme-mode") === "auto") location.reload();
+  });
+})();
 </script>
 </body>
 </html>
