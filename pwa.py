@@ -274,6 +274,11 @@ def finalize(docs):
     for p in glob.glob(os.path.join(docs, "*.html")):
         inject(p)
     print("PWA 설정 완료: manifest.json, sw.js, 아이콘")
+    try:                      # 디자인 v2 미리보기 (docs/v2/) — 실패해도 본 앱에는 영향 없음
+        import v2
+        v2.build(docs)
+    except Exception as e:  # noqa: BLE001
+        print(f"[경고] 디자인 v2 생성 생략: {e}")
 
 
 if __name__ == "__main__":
