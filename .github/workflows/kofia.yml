@@ -1,0 +1,54 @@
+name: kofia-pc
+
+# KOFIA 민평 수집 — 사용자 PC(한국 인터넷)에 설치한 GitHub 실행기에서 돌아감.
+# PC가 꺼져 있던 날은 다음에 켜졌을 때 빠진 날짜를 모두 채움.
+on:
+  schedule:
+    - cron: "40 9,10,11,12 * * 1-5"   # 평일 18:40, 19:40, 20:40, 21:40 (한국 시간)
+    - cron: "40 0,3 * * *"            # 매일 09:40, 12:40 (전날 놓친 것 보충)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kofia-pc
+  cancel-in-progress: false
+
+jobs:
+  kofia:
+    runs-on: self-hosted
+    timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install
+        shell: powershell
+        run: python -m pip install -q requests pandas
+
+      - name: Collect KOFIA
+        shell: powershell
+        run: python collect_kofia.py
+
+      - name: Upload kofia.csv & refresh dashboard
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          $h = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json" }
+          $api = "https://api.github.com/repos/$env:REPO"
+          $local = [IO.File]::ReadAllText("data/kofia.csv").Replace("`r`n", "`n")
+          $cur = Invoke-RestMethod -Headers $h -Uri "$api/contents/data/kofia.csv?ref=main"
+          $remote = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($cur.content -replace "\s", "")))
+          if ($local -eq $remote.Replace("`r`n", "`n")) { Write-Host "No new KOFIA data"; exit 0 }
+          $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($local))
+          $msg = "data: KOFIA " + (Get-Date -Format "yyyy-MM-dd HH:mm") + " (PC)"
+          $body = @{ message = $msg; content = $b64; sha = $cur.sha; branch = "main" } | ConvertTo-Json
+          Invoke-RestMethod -Method Put -Headers $h -Uri "$api/contents/data/kofia.csv" -Body $body -ContentType "application/json" | Out-Null
+          Write-Host "kofia.csv uploaded, dashboard refresh requested"
+          $run = @{ ref = "main" } | ConvertTo-Json
+          Invoke-RestMethod -Method Post -Headers $h -Uri "$api/actions/workflows/update.yml/dispatches" -Body $run -ContentType "application/json"
