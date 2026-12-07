@@ -119,9 +119,19 @@ KOFIA_ROWS = [                 # (sigaBrnCd, 만기 태그, 컬럼명)
     ("7010123", "val8",  "corp_aa_mp"),      # 회사채 I(공모) 무보증 AA- (민평)
     ("7010133", "val8",  "corp_a_minus"),    # 회사채 I(공모) 무보증 A-
     ("7010211", "val8",  "corp_bbb_plus"),   # 회사채 I(공모) 무보증 BBB+
+    # 상대가치 매트릭스용 1·5년 (schema 5에서 추가)
+    ("5030110", "val10", "bank_aaa_5y"),
+    ("6010131", "val4",  "yeojeon_a_plus_1y"),
+    ("6010131", "val10", "yeojeon_a_plus_5y"),
+    ("7010123", "val4",  "corp_aa_mp_1y"),
+    ("7010123", "val10", "corp_aa_mp_5y"),
+    ("7010133", "val4",  "corp_a_minus_1y"),
+    ("7010133", "val10", "corp_a_minus_5y"),
+    ("7010211", "val4",  "corp_bbb_plus_1y"),
+    ("7010211", "val10", "corp_bbb_plus_5y"),
 ]
 KOFIA_COLS = [c for _, _, c in KOFIA_ROWS]
-KOFIA_SCHEMA = 4             # KOFIA_ROWS를 바꾸면 1 올리기 → 과거 날짜 재수집
+KOFIA_SCHEMA = 5             # KOFIA_ROWS를 바꾸면 1 올리기 → 과거 날짜 재수집
 KOFIA_MAX_CALLS = 900         # 1회 실행당 최대 조회 일수(첫 실행 백필 포함)
 
 

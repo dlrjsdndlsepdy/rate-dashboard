@@ -33,12 +33,13 @@ MANIFEST = {
         {"name": "오늘의 해석", "url": "./daily.html"},
         {"name": "미국 대시보드", "url": "./us.html"},
         {"name": "주간 요약", "url": "./weekly.html"},
+        {"name": "BOND", "url": "./bond.html"},
     ],
 }
 
 # 서비스워커: 항상 최신 데이터를 먼저 받고(network-first), 인터넷이 없으면 마지막으로 본 화면을 보여줌
-SW = """const CACHE = "rate-dashboard-v6";
-const CORE = ["./", "./index.html", "./markets.html", "./daily.html", "./us.html", "./us-daily.html", "./guide.html", "./logic.html", "./weekly.html", "./calc.html", "./manifest.json", "./icon-192.png"];
+SW = """const CACHE = "rate-dashboard-v7";
+const CORE = ["./", "./index.html", "./markets.html", "./daily.html", "./us.html", "./us-daily.html", "./guide.html", "./logic.html", "./weekly.html", "./calc.html", "./bond.html", "./manifest.json", "./icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
@@ -123,11 +124,11 @@ THEME_BODY = """<script>
     document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){ x.setAttribute("content", c); }); }
 
   /* 페이지 목록 (하단 탭 4개 + 더보기) */
-  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
+  var TABS = [["index.html","🇰🇷","한국"],["daily.html","🧭","해석"],["bond.html","🏦","BOND"],["markets.html","📈","증시"],["us.html","🇺🇸","미국"]];
   var MORE = [["weekly.html","🗓️ 주간 요약"],["calc.html","🧮 캐리 계산기"],["us-daily.html","🧭 미국 오늘의 해석"],["guide.html","📘 지표 가이드"],["logic.html","🧩 해석 로직"]];
   var cur = location.pathname.split("/").pop() || "index.html";
   var NAMES = {"index.html":"한국 대시보드","daily.html":"오늘의 해석","markets.html":"증시 한눈에","us.html":"미국 대시보드",
-    "weekly.html":"주간 요약","calc.html":"캐리 계산기","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
+    "weekly.html":"주간 요약","calc.html":"캐리 계산기","bond.html":"BOND","us-daily.html":"미국 오늘의 해석","guide.html":"지표 가이드","logic.html":"해석 로직"};
 
   /* 상단 바: NOIS · 현재 페이지 · 테마 버튼(우상단) */
   var bar = document.createElement("div"); bar.id = "appbar";

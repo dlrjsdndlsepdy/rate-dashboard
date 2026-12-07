@@ -267,7 +267,7 @@ institutions.write_logic(os.path.join(ROOT, "docs"), built)
 print("해석 로직 생성: docs/logic.html")
 
 # 주간 요약 · 캐리 계산기
-for name, mod in [("주간 요약", "weekly"), ("캐리 계산기", "calc")]:
+for name, mod in [("주간 요약", "weekly"), ("캐리 계산기", "calc"), ("BOND", "bond")]:
     try:
         __import__(mod).write(os.path.join(ROOT, "docs"), df.set_index("date"), built)
         print(f"{name} 생성: docs/{mod}.html")
