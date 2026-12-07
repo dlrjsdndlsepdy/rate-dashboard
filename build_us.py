@@ -167,7 +167,7 @@ function lastTwo(a){ const v=a.map((x,i)=>[x,i]).filter(p=>p[0]!==null); return 
 function pctRank(a,n=260){ const v=a.filter(x=>x!==null).slice(-n); const t=v.at(-1); return Math.round(100*v.filter(x=>x<t).length/(v.length-1||1)); }
 document.getElementById("asofU").textContent = DS.U.date.at(-1);
 document.getElementById("asofK").textContent = DS.K.date.at(-1);
-Chart.defaults.color="#8b95a3"; Chart.defaults.borderColor="#2a323d";
+Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim(); Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
 let cur=TABS[0], range=66, charts=[];
 function render(){
   const D = DS[cur.src];

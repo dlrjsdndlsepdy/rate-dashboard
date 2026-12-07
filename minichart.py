@@ -83,7 +83,7 @@ def script(frames: dict) -> str:
 <script>
 const MC = __DATA__;
 const MCOL = ["#4dabf7","#ffa94d","#69db7c","#da77f2"];
-Chart.defaults.color = "#8b95a3"; Chart.defaults.borderColor = "#2a323d"; Chart.defaults.font.size = 11;
+Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim(); Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim(); Chart.defaults.font.size = 11;
 document.querySelectorAll("canvas[data-cols]").forEach(cv => {
   const F = MC[cv.dataset.frame]; if (!F) return;
   const cols = cv.dataset.cols.split(","), labels = cv.dataset.labels.split("|"), units = cv.dataset.units.split(",");
@@ -99,7 +99,7 @@ document.querySelectorAll("canvas[data-cols]").forEach(cv => {
       pointRadius: v.map((_, j) => j === v.length - 1 ? 4 : 0) });
     if (cols.length === 1) {   // 단일 지표면 1년 평균 점선
       const nn = full.filter(x => x !== null); const avg = nn.reduce((a, b) => a + b, 0) / (nn.length || 1);
-      ds.push({ label: "1년 평균", data: v.map(() => avg), borderColor: "#8b95a3", borderDash: [4, 4], borderWidth: 1, pointRadius: 0 });
+      ds.push({ label: "1년 평균", data: v.map(() => avg), borderColor: Chart.defaults.color, borderDash: [4, 4], borderWidth: 1, pointRadius: 0 });
     }
   });
   const scales = { x: { ticks: { maxTicksLimit: 5 } }, y: { position: "left" } };

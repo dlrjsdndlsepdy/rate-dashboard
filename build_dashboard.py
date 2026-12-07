@@ -170,8 +170,8 @@ function pctRank(arr, n=260){
 }
 
 document.getElementById("asof").textContent = D.date.at(-1);
-Chart.defaults.color = "#8b95a3";
-Chart.defaults.borderColor = "#2a323d";
+Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
 function mk(id){
   return new Chart(document.getElementById(id), {
     type:"line", data:{labels:[], datasets:[]},

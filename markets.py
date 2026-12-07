@@ -298,7 +298,7 @@ def build(built: str = None):
 </div>
 <script>
 const S = {json.dumps(charts, ensure_ascii=False)};
-Chart.defaults.color = "#8b95a3"; Chart.defaults.borderColor = "#2a323d"; Chart.defaults.font.size = 11;
+Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim(); Chart.defaults.borderColor = getComputedStyle(document.documentElement).getPropertyValue("--line").trim(); Chart.defaults.font.size = 11;
 let range = 66; const charts = [];
 function draw() {{
   charts.forEach(c => c.destroy()); charts.length = 0;
@@ -312,7 +312,7 @@ function draw() {{
       const col = v.at(-1) >= v[0] ? "#ff6b6b" : "#4dabf7";
       ds = [{{ label: d.name, data: v, borderColor: col, backgroundColor: col, borderWidth: 2, tension: .15,
                pointRadius: v.map((_, j) => j === v.length - 1 ? 3 : 0) }},
-            {{ label: "20일 이동평균", data: d.ma20.slice(s), borderColor: "#8b95a3", borderDash: [4, 4], borderWidth: 1, pointRadius: 0 }}];
+            {{ label: "20일 이동평균", data: d.ma20.slice(s), borderColor: Chart.defaults.color, borderDash: [4, 4], borderWidth: 1, pointRadius: 0 }}];
     }}
     charts.push(new Chart(el, {{ type: d.kind === "bar" ? "bar" : "line",
       data: {{ labels: d.date.slice(s), datasets: ds }},
