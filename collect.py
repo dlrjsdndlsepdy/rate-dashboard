@@ -266,7 +266,11 @@ def main() -> None:
         df["ktb2_policy_bp"] = ((df["ktb2"] - df["bok_rate"]) * 100).round(1)
 
     # KOFIA 민평 (실패해도 ECOS 데이터는 그대로 저장)
+    # 2026-11-27부터 KOFIA가 GitHub 서버(해외 데이터센터) 접속을 막음 → KOFIA는 PC 실행기(kofia.yml)가 따로 받아 올림.
+    # GitHub 서버에서는 30초씩 기다리지 않고 바로 저장된 kofia.csv를 씀.
     try:
+        if os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted":
+            raise RuntimeError("GitHub 서버에서는 KOFIA 접속 불가 — PC 실행기가 받은 값 사용")
         kofia = update_kofia(df.index)
     except Exception as e:  # noqa: BLE001
         print(f"[경고] KOFIA 수집 실패: {e}")
